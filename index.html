@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bezzati Express · Happy New Year Diya</title>
+<meta name="description" content="Ek train journey 2025 se 2026 tak — Diya ke liye, pyaar aur bezzati ke saath." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ============ HERO : THE TICKET ============ -->
+<header class="hero">
+  <div class="sky">
+    <div class="stars stars-a"></div>
+    <div class="stars stars-b"></div>
+    <div class="moon"></div>
+  </div>
+
+  <p class="hero-kicker">Indian Railways of Bezzati presents</p>
+  <h1 class="hero-title">Bezzati<br/>Express</h1>
+  <p class="hero-sub">2025 → 2026 · Non-stop nahi hai, har station pe teri besti hogi.</p>
+
+  <div class="ticket-wrap">
+    <div class="ticket" id="ticket">
+      <div class="ticket-left">
+        <p class="t-label">Passenger</p>
+        <p class="t-big">DIYA <span class="t-aka">urf Kuttiya ji 🐾</span></p>
+        <div class="t-row">
+          <div><p class="t-label">From</p><p class="t-val">2025 (Flop Era)</p></div>
+          <div><p class="t-label">To</p><p class="t-val">2026 (Dekhte hai)</p></div>
+        </div>
+        <div class="t-row">
+          <div><p class="t-label">Coach</p><p class="t-val">S-2 (Senti + Savage)</p></div>
+          <div><p class="t-label">Seat</p><p class="t-val">Window, obviously</p></div>
+          <div><p class="t-label">Fare</p><p class="t-val">₹0 — tu priceless hai (sasti)</p></div>
+        </div>
+      </div>
+      <div class="ticket-right">
+        <p class="t-platform">PF<br/><span>2026</span></p>
+        <p class="t-depart">Departs: 31 Dec, 11:59 PM</p>
+      </div>
+      <div class="ticket-punch"></div>
+    </div>
+  </div>
+
+  <div class="scroll-cue">
+    <span class="cue-arrow"></span>
+    <p>Scroll kar — train nikal rahi hai</p>
+  </div>
+</header>
+
+<!-- ============ THE JOURNEY ============ -->
+<section class="journey" id="journey">
+  <div class="viewport">
+    <div class="sky">
+      <div class="stars stars-a"></div>
+      <div class="stars stars-b"></div>
+    </div>
+
+    <!-- parallax scenery layers -->
+    <div class="layer hills-far" data-speed="0.25"></div>
+    <div class="layer hills-near" data-speed="0.5"></div>
+
+    <!-- the moving world: stations + track -->
+    <div class="world" id="world">
+      <!-- stations are injected by script.js from the WISHES config -->
+      <div class="track"></div>
+    </div>
+
+    <!-- the train (stays put, world moves) -->
+    <div class="train" id="train" aria-hidden="true">
+      <svg viewBox="0 0 560 160" class="train-svg">
+        <!-- coach 2 -->
+        <g class="coach">
+          <rect x="10" y="40" width="150" height="80" rx="12" fill="#3B2B63"/>
+          <rect x="22" y="54" width="30" height="26" rx="5" fill="#FFD98E"/>
+          <rect x="62" y="54" width="30" height="26" rx="5" fill="#FFD98E"/>
+          <rect x="102" y="54" width="30" height="26" rx="5" fill="#FFD98E"/>
+          <rect x="10" y="100" width="150" height="8" fill="#FFB03A"/>
+          <circle class="wheel" cx="45" cy="130" r="16" fill="#1B1433" stroke="#FFB03A" stroke-width="4"/>
+          <circle class="wheel" cx="125" cy="130" r="16" fill="#1B1433" stroke="#FFB03A" stroke-width="4"/>
+        </g>
+        <!-- coach 1 -->
+        <g class="coach">
+          <rect x="175" y="40" width="150" height="80" rx="12" fill="#3B2B63"/>
+          <rect x="187" y="54" width="30" height="26" rx="5" fill="#FFD98E"/>
+          <rect x="227" y="54" width="30" height="26" rx="5" fill="#FFD98E"/>
+          <rect x="267" y="54" width="30" height="26" rx="5" fill="#FFD98E"/>
+          <rect x="175" y="100" width="150" height="8" fill="#FFB03A"/>
+          <circle class="wheel" cx="210" cy="130" r="16" fill="#1B1433" stroke="#FFB03A" stroke-width="4"/>
+          <circle class="wheel" cx="290" cy="130" r="16" fill="#1B1433" stroke="#FFB03A" stroke-width="4"/>
+        </g>
+        <!-- engine -->
+        <g class="engine">
+          <rect x="340" y="30" width="130" height="90" rx="14" fill="#FF6B8A"/>
+          <rect x="340" y="30" width="130" height="22" rx="11" fill="#FF8FA6"/>
+          <rect x="356" y="62" width="40" height="30" rx="6" fill="#FFD98E"/>
+          <rect x="470" y="70" width="55" height="50" rx="10" fill="#FF6B8A"/>
+          <rect x="488" y="40" width="22" height="34" rx="6" fill="#2A1B4E"/>
+          <polygon points="525,120 556,120 540,96" fill="#FFB03A"/>
+          <circle class="wheel" cx="378" cy="130" r="18" fill="#1B1433" stroke="#FFD98E" stroke-width="4"/>
+          <circle class="wheel" cx="448" cy="130" r="18" fill="#1B1433" stroke="#FFD98E" stroke-width="4"/>
+          <circle class="wheel" cx="505" cy="130" r="14" fill="#1B1433" stroke="#FFD98E" stroke-width="4"/>
+          <circle cx="536" cy="88" r="9" fill="#FFF4E6" opacity="0.95"/>
+        </g>
+      </svg>
+      <div class="smoke"><span></span><span></span><span></span></div>
+    </div>
+
+    <p class="journey-hint" id="journeyHint">Station aa raha hai…</p>
+  </div>
+</section>
+
+<!-- ============ ARRIVAL : 2026 ============ -->
+<section class="arrival" id="arrival">
+  <div class="sky">
+    <div class="stars stars-a"></div>
+    <div class="stars stars-b"></div>
+  </div>
+  <canvas id="fireworks"></canvas>
+
+  <div class="arrival-inner">
+    <p class="arr-kicker">Last stop · Platform 2026</p>
+    <h2 class="arr-title">Utar ja. Pahunch gayi.</h2>
+
+    <figure class="polaroid" id="polaroid">
+      <img src="images/diya.jpg" alt="Diya"
+           onerror="this.parentElement.classList.add('no-photo'); this.remove();" />
+      <div class="photo-fallback">
+        <span>📸</span>
+        <p>Yahan teri photo aayegi<br/><small>(images/diya.jpg)</small></p>
+      </div>
+      <figcaption>Aarti ki thali ki Diya 🪔 (jalti bahut hai)</figcaption>
+    </figure>
+
+    <div class="evidence">
+      <p class="evidence-title">Photo evidence — court mein pesh ki jayegi 📂⚖️</p>
+      <div class="evidence-strip">
+        <figure class="ev-card"><img src="images/diya-smile.jpg" alt="Diya smiling" loading="lazy"/><figcaption>Innocent dikhne ki acting 🎭</figcaption></figure>
+        <figure class="ev-card"><img src="images/diya-dance.jpg" alt="Diya dancing" loading="lazy"/><figcaption>Step yaad nahi tha, confidence full 💃😂</figcaption></figure>
+        <figure class="ev-card"><img src="images/diya-field.jpg" alt="Diya posing" loading="lazy"/><figcaption>'Candid' — 32 retakes ke baad 📸💀</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="arr-text">
+      <p>Ab seedhi baat, no bakwaas 🫡</p>
+      <p>2027 mein humari dosti ke pure <strong>7 saal</strong> ho jayenge 🫂 7 saal
+      teri bakchodi, tera drama, tera '5 min mein aa rahi hu' — sab jhela hai maine,
+      bina kisi award ke 🏅 Par sach bolu? Tere jaisi pagal, ziddi, drama-queen
+      dost har janam mein chahiye. 2026 mein bhi aise hi reh — bas thoda kam
+      irritating. Thoda sa. Please 🙏😂</p>
+      <p class="arr-wish">Happy New Year, Diya ❤️🎆</p>
+      <p class="arr-sign">— tera sabse purana, sabse acha (aur sabse handsome 😎) dost</p>
+    </div>
+
+    <button class="boom-btn" id="boomBtn">🎆 Phod de phatake</button>
+  </div>
+
+  <footer class="footer">Made with 50% pyaar, 50% bezzati · 2026</footer>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="js/script.js"></script>
+</body>
+</html>
