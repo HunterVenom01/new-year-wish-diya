@@ -622,6 +622,7 @@ stations.forEach((st, i) => {
 });
 
 document.getElementById("journeyNext").addEventListener("click", () => {
+  document.getElementById("task").classList.remove("locked");
   switchTheme("quiz");
   levelSplash("LEVEL 7 🧠 FINAL TEST — 10 SAWAL");
   document.getElementById("task").scrollIntoView({ behavior: "smooth" });
@@ -650,8 +651,15 @@ bookBtn.addEventListener("click", () => {
 
 boardBtn.addEventListener("click", () => {
   if (journeyStarted) return;
+  if (!ticketBooked) {
+    /* WT ka zamana gaya — pehle ticket! */
+    SFX.nah();
+    hint.textContent = "Oye! Bina ticket? Muft ki savari nahi chalegi 😤 Pehle ticket book kar 🎫";
+    gsap.fromTo(boardBtn, { x: -7 }, { x: 7, duration: 0.06, repeat: 7, yoyo: true, clearProps: "x" });
+    setTimeout(() => document.getElementById("bookBtn").scrollIntoView({ behavior: "smooth", block: "center" }), 600);
+    return;
+  }
   journeyStarted = true;
-  ticketBooked = true;
   boardBtn.classList.add("gone");
   levelSplash("LEVEL 6 🚂 THE JOURNEY", trainArrives);
 });
