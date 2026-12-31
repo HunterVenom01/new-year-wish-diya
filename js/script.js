@@ -257,15 +257,107 @@ WISHES.forEach((w, i) => {
 });
 const routeDots = [...routeLine.querySelectorAll(".route-dot")];
 
-/* horn — WebAudio two-tone, like a real Indian loco */
-let audioCtx = null, soundOn = false;
+/* ============ AUDIO KIT — sab WebAudio se synthesized (koi file nahi) ============
+   sfx: whoosh/boom/crackle/pop/ting/yay/nah/stamp/beep/scratch/pour/chug + horn
+   music: scheduler jo scale+tempo+wave se theme bajata hai, har phase/station alag */
+let audioCtx = null, soundOn = true, masterG = null, musicG = null, sfxG = null, noiseBuf = null;
 const soundBtn = document.getElementById("soundBtn");
+
+function audioEnsure() {
+  if (!soundOn) return null;
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterG = audioCtx.createGain(); masterG.connect(audioCtx.destination);
+      musicG = audioCtx.createGain(); musicG.gain.value = 0.12; musicG.connect(masterG);
+      sfxG = audioCtx.createGain(); sfxG.gain.value = 0.5; sfxG.connect(masterG);
+      noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  } catch { return null; }
+}
+/* pehla touch hi audio unlock karta hai (browser policy) */
+["pointerdown", "touchstart", "keydown", "click"].forEach((ev) =>
+  document.addEventListener(ev, () => { if (audioEnsure()) startMusic(); }, { once: true, capture: true }));
+
 soundBtn.addEventListener("click", () => {
   soundOn = !soundOn;
-  if (soundOn && !audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  soundBtn.textContent = soundOn ? "🔊 Horn: ON" : "🔇 Horn: OFF";
-  if (soundOn) horn();
+  if (soundOn) { audioEnsure(); startMusic(); }
+  if (masterG) masterG.gain.value = soundOn ? 1 : 0;
+  soundBtn.textContent = soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
 });
+
+const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function note(freq, t, dur, wave, vol, dest) {
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = wave; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(dest); o.start(t); o.stop(t + dur + 0.05);
+}
+function noiseHit(t, dur, vol, f0, f1, type) {
+  const s = audioCtx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+  const f = audioCtx.createBiquadFilter(); f.type = type || "lowpass";
+  f.frequency.setValueAtTime(f0, t);
+  f.frequency.exponentialRampToValueAtTime(Math.max(f1, 30), t + dur);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(sfxG); s.start(t); s.stop(t + dur + 0.05);
+}
+const SFX = {
+  whoosh() { if (!audioEnsure()) return; const t = audioCtx.currentTime;
+    const s = audioCtx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    const f = audioCtx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 2.5;
+    f.frequency.setValueAtTime(220, t); f.frequency.exponentialRampToValueAtTime(2600, t + 0.9);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.22, t + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.0);
+    s.connect(f).connect(g).connect(sfxG); s.start(t); s.stop(t + 1.1); },
+  boom() { if (!audioEnsure()) return; const t = audioCtx.currentTime;
+    noiseHit(t, 0.9, 0.55, 900, 90);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.7);
+    g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+    o.connect(g).connect(sfxG); o.start(t); o.stop(t + 0.85); },
+  crackle(n) { if (!audioEnsure()) return; const t = audioCtx.currentTime;
+    for (let i = 0; i < (n || 9); i++) noiseHit(t + Math.random() * 0.8, 0.07, 0.16, 5200, 2400, "highpass"); },
+  pop() { if (!audioEnsure()) return; const t = audioCtx.currentTime;
+    noiseHit(t, 0.1, 0.4, 1800, 300);
+    note(midiHz(86 + Math.random() * 6), t, 0.1, "square", 0.05, sfxG); },
+  ting() { if (!audioEnsure()) return; const t = audioCtx.currentTime;
+    note(1318, t, 1.4, "sine", 0.25, sfxG); note(1760, t, 1.2, "sine", 0.15, sfxG); note(2637, t, 0.8, "sine", 0.07, sfxG); },
+  yay() { if (!audioEnsure()) return; const t = audioCtx.currentTime;
+    [72, 76, 79, 84].forEach((m, i) => note(midiHz(m), t + i * 0.09, 0.4, "triangle", 0.14, sfxG)); },
+  nah() { if (!audioEnsure()) return; const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(220, t); o.frequency.linearRampToValueAtTime(130, t + 0.35);
+    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    o.connect(g).connect(sfxG); o.start(t); o.stop(t + 0.45); },
+  stamp() { if (!audioEnsure()) return; noiseHit(audioCtx.currentTime, 0.16, 0.5, 300, 60); },
+  beep(f) { if (!audioEnsure()) return; note(f || 660, audioCtx.currentTime, 0.16, "sine", 0.2, sfxG); },
+  tick() { if (!audioEnsure()) return; noiseHit(audioCtx.currentTime, 0.025, 0.05, 4000, 2500, "highpass"); },
+  scratch() { if (!audioEnsure()) return; noiseHit(audioCtx.currentTime, 0.06, 0.1, 2600, 1400, "bandpass"); },
+};
+/* pour — jab tak button dabaya hai, dhaar girti rahe */
+let pourSrc = null;
+function pourStart() { if (!audioEnsure() || pourSrc) return;
+  const s = audioCtx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+  const f = audioCtx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 850; f.Q.value = 0.8;
+  const g = audioCtx.createGain(); g.gain.value = 0.1;
+  s.connect(f).connect(g).connect(sfxG); s.start();
+  pourSrc = { s, g }; }
+function pourStop() { if (pourSrc) { try { pourSrc.g.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08); pourSrc.s.stop(audioCtx.currentTime + 0.3); } catch {} pourSrc = null; } }
+/* chug — train chalte waqt dhak-dhak */
+let chugTimer = null;
+function chugStart() { if (chugTimer) return;
+  chugTimer = setInterval(() => { if (soundOn && audioCtx) noiseHit(audioCtx.currentTime, 0.1, 0.12, 420, 120); }, 310); }
+function chugStop() { clearInterval(chugTimer); chugTimer = null; }
+
 function tone(freq, t0, dur) {
   const o = audioCtx.createOscillator(), g = audioCtx.createGain();
   o.type = "sawtooth"; o.frequency.value = freq;
@@ -273,14 +365,58 @@ function tone(freq, t0, dur) {
   g.gain.linearRampToValueAtTime(0.12, t0 + 0.05);
   g.gain.setValueAtTime(0.12, t0 + dur - 0.12);
   g.gain.linearRampToValueAtTime(0, t0 + dur);
-  o.connect(g).connect(audioCtx.destination);
+  o.connect(g).connect(sfxG);
   o.start(t0); o.stop(t0 + dur);
 }
 function horn() {
-  if (!soundOn || !audioCtx) return;
+  if (!audioEnsure()) return;
   const t = audioCtx.currentTime;
   tone(312, t, 0.7); tone(395, t, 0.7);          // two-tone blast
   tone(312, t + 0.85, 1.1); tone(395, t + 0.85, 1.1);
+}
+
+/* ---- background music: har phase/station ka alag mood ---- */
+const THEMES = {
+  midnight: { root: 57, scale: [0, 2, 4, 7, 9], bpm: 84, wave: "sine", pad: true },
+  rocket:   { root: 50, scale: [0, 3, 5, 7, 10], bpm: 110, wave: "triangle" },
+  note:     { root: 60, scale: [0, 2, 4, 7, 9], bpm: 70, wave: "sine", pad: true },
+  cheers:   { root: 55, scale: [0, 4, 7, 9, 12], bpm: 118, wave: "triangle" },
+  journey:  { root: 50, scale: [0, 2, 4, 7, 9], bpm: 102, wave: "triangle" },
+  quiz:     { root: 52, scale: [0, 3, 7, 10, 12], bpm: 112, wave: "triangle" },
+  patakha:  { root: 55, scale: [0, 2, 4, 7, 9, 12], bpm: 128, wave: "square" },
+  arrival:  { root: 53, scale: [0, 2, 4, 7, 9], bpm: 92, wave: "sine", pad: true },
+  finale:   { root: 57, scale: [0, 2, 4, 7, 9, 12], bpm: 122, wave: "triangle", pad: true },
+};
+/* har station ki apni dhun — root/scale/taal sab alag */
+const STATION_THEMES = [
+  { root: 50, scale: [0, 2, 4, 7, 9], bpm: 96, wave: "triangle" },             // BESTI — khushnuma
+  { root: 45, scale: [0, 3, 5, 7, 10], bpm: 80, wave: "sine", pad: true },     // 2020 — yaadein
+  { root: 52, scale: [0, 1, 5, 7, 8], bpm: 88, wave: "sine" },                 // OVERTHINKING — bechaini
+  { root: 55, scale: [0, 4, 5, 7, 11], bpm: 120, wave: "square" },             // DRAMA — filmy
+  { root: 57, scale: [0, 2, 4, 7, 9], bpm: 112, wave: "triangle" },            // SELFIE — chamak
+  { root: 48, scale: [0, 2, 3, 7, 8], bpm: 66, wave: "sine", pad: true },      // LATE LATEEF — susti
+  { root: 52, scale: [0, 3, 5, 8, 10], bpm: 84, wave: "sine" },                // MISSED CALL — udaasi (nakli)
+  { root: 50, scale: [0, 2, 4, 5, 7, 9], bpm: 100, wave: "triangle", pad: true }, // 7 SAAL — warm
+  { root: 53, scale: [0, 2, 4, 7, 9], bpm: 76, wave: "sine", pad: true },      // SENTI — dil se
+];
+let themeParams = THEMES.midnight, musicTimer = null, musicStep = 0, musicNext = 0;
+function switchTheme(t) { themeParams = typeof t === "string" ? THEMES[t] || THEMES.midnight : t; }
+function startMusic() {
+  if (!audioEnsure() || musicTimer) return;
+  musicNext = audioCtx.currentTime + 0.1;
+  musicTimer = setInterval(() => {
+    if (!soundOn || !audioCtx) return;
+    const p = themeParams, spb = 60 / p.bpm / 2; /* 8th notes */
+    while (musicNext < audioCtx.currentTime + 0.6) {
+      const t = musicNext;
+      const deg = p.scale[Math.floor(Math.random() * p.scale.length)];
+      if (Math.random() < 0.82) note(midiHz(p.root + 12 + deg), t, spb * 1.6, p.wave, p.wave === "square" ? 0.05 : 0.085, musicG);
+      if (musicStep % 4 === 0) note(midiHz(p.root - 12), t, spb * 3.4, "sine", 0.11, musicG);
+      if (musicStep % 8 === 4) note(midiHz(p.root - 5), t, spb * 2, "sine", 0.07, musicG);
+      if (p.pad && musicStep % 16 === 0) [0, 4, 7, 11].forEach((iv) => note(midiHz(p.root + iv), t, spb * 15, "sine", 0.03, musicG));
+      musicNext += spb; musicStep++;
+    }
+  }, 140);
 }
 
 /* smoke — engine se dhuan jab tak train chal rahi hai */
@@ -307,6 +443,7 @@ function driveTo(i) {
   const from = i === 0 ? P_BOARD : PROGS[i - 1];
   const dur = reduceMotion ? 0.8 : 3 + (PROGS[i] - from) * 35; // natural, map-paced
   horn();
+  chugStart();
   train.classList.add("moving");
   train.classList.add("en-route"); /* ab nameplate ki zaroorat nahi — signs se takrati hai */
   gsap.to(camBias, { y: 0, duration: 0.8, onUpdate: camTick });
@@ -314,6 +451,8 @@ function driveTo(i) {
   routeTrain.style.transitionDuration = dur + "s";
   routeTrain.style.left = (i / (WISHES.length - 1)) * 100 + "%";
   driveRail(PROGS[i], dur, "power2.inOut", () => {
+    chugStop();
+    switchTheme(STATION_THEMES[i] || "journey"); /* har station ki apni dhun */
     train.classList.remove("moving");
     currentStop = i;
     routeDots[i].classList.add("reached");
@@ -323,8 +462,27 @@ function driveTo(i) {
     const gift = stations[i].querySelector(".gift");
     gsap.fromTo(gift, { scale: 0, y: 30 }, { scale: 1, y: 0, duration: 0.6, ease: "back.out(2)" });
     gift.classList.add("ready");
+    SFX.pop();
     gsap.to(camBias, { y: 185, duration: 0.9, ease: "power2.out", onUpdate: camTick });
   });
+}
+
+/* gift open par background me asli rockets 🎆 */
+let journeyEng = null;
+function journeyBursts() {
+  const cv = document.getElementById("journeySky");
+  if (!cv) return;
+  cv.hidden = false;
+  journeyEng = journeyEng || startSkyEngine(cv, true);
+  for (let k = 0; k < 2; k++) {
+    setTimeout(() => {
+      SFX.whoosh();
+      journeyEng.fire(0.15 + Math.random() * 0.7, 0.12 + Math.random() * 0.25, (x, y) => {
+        SFX.boom(); SFX.crackle();
+        journeyEng.burst(x, y, 130, 7.5);
+      });
+    }, k * 750);
+  }
 }
 
 /* gift open → confetti + card reveal */
@@ -439,6 +597,8 @@ stations.forEach((st, i) => {
     /* gift sirf tab khulta hai jab train ISI station pe rukki ho */
     if (currentStop !== i || !gift.classList.contains("ready") || gift.classList.contains("opened")) return;
     gift.classList.add("opened");
+    SFX.pop(); SFX.crackle();
+    journeyBursts(); /* background me asli rocket fatte hai 🎆 */
     confettiAt(gift);
     gsap.to(gift.querySelector(".gift-lid"), { y: -70, rotation: -25, opacity: 0, duration: 0.5, ease: "power2.out" });
     gsap.to(gift, { scale: 0.6, opacity: 0, duration: 0.45, delay: 0.25, ease: "power2.in",
@@ -455,6 +615,7 @@ stations.forEach((st, i) => {
 });
 
 document.getElementById("journeyNext").addEventListener("click", () => {
+  switchTheme("quiz");
   levelSplash("LEVEL 7 🧠 FINAL TEST — 10 SAWAL");
   document.getElementById("task").scrollIntoView({ behavior: "smooth" });
 });
@@ -468,6 +629,7 @@ const boardBtn = document.getElementById("boardBtn");
 const passenger = document.getElementById("passenger");
 
 bookBtn.addEventListener("click", () => {
+  SFX.stamp(); setTimeout(() => SFX.yay(), 250);
   if (ticketBooked) { journey.scrollIntoView({ behavior: "smooth" }); return; }
   ticketBooked = true;
   const stamp = document.getElementById("stamp");
@@ -490,8 +652,10 @@ boardBtn.addEventListener("click", () => {
 function trainArrives() {
   hint.textContent = "Hunter Superfast Exp platform pe aa rahi hai… 🚂";
   horn();
+  chugStart();
   train.classList.add("moving");
   driveRail(P_BOARD, reduceMotion ? 0.8 : 4, "power2.inOut", () => {
+    chugStop();
     train.classList.remove("moving");
     boardPassenger();
   });
@@ -522,11 +686,13 @@ function runCountdown() {
   const step = () => {
     if (n === 0) {
       num.textContent = "Chal padi! 🎉";
+      SFX.beep(880); SFX.yay();
       gsap.fromTo(num, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(2)" });
       setTimeout(() => { cd.hidden = true; driveTo(0); }, 900);
       return;
     }
     num.textContent = n;
+    SFX.beep(540 + n * 70);
     gsap.fromTo(num, { scale: 2.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2)" });
     n--;
     setTimeout(step, 1000);
@@ -643,6 +809,7 @@ document.getElementById("nyGo").addEventListener("click", () => {
   const step = () => {
     if (n === 0) { cd.hidden = true; nyWishReveal(); return; }
     num.textContent = n;
+    SFX.beep(n <= 3 ? 740 : 560);
     gsap.fromTo(num, { scale: 2.6, opacity: 0, rotationX: -80 }, { scale: 1, opacity: 1, rotationX: 0, duration: 0.6, ease: "back.out(1.8)" });
     if (n <= 3) nyFw.burst(nyFw.el.width * Math.random(), nyFw.el.height * 0.3 * Math.random() + 40, 30);
     n--;
@@ -694,6 +861,7 @@ function showScreen(fromId, toId) {
 
 /* ============ LEVEL 2: ROCKET NIGHT SHOW 🚀 ============ */
 document.getElementById("nyEnter").addEventListener("click", () => {
+  switchTheme("rocket");
   levelSplash("LEVEL 2 🚀 ROCKET NIGHT SHOW", () => showScreen("nyWish", "rocketScreen"));
   nyWishOn = false;
 });
@@ -715,7 +883,7 @@ const NOTE_BURSTS = [
 let stopSkyShow = null;
 let skyCtl = null;
 
-function startSkyEngine(canvasEl) {
+function startSkyEngine(canvasEl, transparent) {
   const cv = canvasEl || document.getElementById("skyShow");
   cv.hidden = false;
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -791,12 +959,16 @@ function startSkyEngine(canvasEl) {
   function tick() {
     if (!running) return;
     x2.globalCompositeOperation = "source-over";
-    x2.fillStyle = "rgba(10, 8, 31, 0.24)";
-    x2.fillRect(0, 0, W, H);
-    if (flash > 0) {
-      x2.fillStyle = `rgba(255, 236, 200, ${flash * 0.16})`;
+    if (transparent) {
+      x2.clearRect(0, 0, W, H);
+    } else {
+      x2.fillStyle = "rgba(10, 8, 31, 0.24)";
       x2.fillRect(0, 0, W, H);
-      flash -= 0.06;
+      if (flash > 0) {
+        x2.fillStyle = `rgba(255, 236, 200, ${flash * 0.16})`;
+        x2.fillRect(0, 0, W, H);
+        flash -= 0.06;
+      }
     }
     x2.globalCompositeOperation = "lighter";
     for (let i = rockets.length - 1; i >= 0; i--) {
@@ -925,6 +1097,7 @@ function fireMini(b) {
   b.dataset.lit = "1";
   const fuse = b.querySelector(".mr-fuse");
   fuse.classList.add("burning");
+  SFX.crackle(4);
   setTimeout(() => {
     const r = b.getBoundingClientRect();
     const xf = (r.left + r.width / 2) / innerWidth;
@@ -934,8 +1107,10 @@ function fireMini(b) {
     updateRocketCount();
     const apex = 0.38 + (myIdx % 3) * 0.08;
     const col = b.style.getPropertyValue("--c").trim() || "#ffd98e";
+    SFX.whoosh();
     skyCtl.fire(xf, apex, (x, y) => {
       setTimeout(() => { flightBusy = false; showNextMini(); }, 650);
+      SFX.boom(); SFX.crackle();
       /* har rocket ke phatne se ek note girta hai */
       skyCtl.burst(x, y, 110 + Math.random() * 60, 6.5 + Math.random() * 2.5);
       setTimeout(() => skyCtl.noteAt(x / skyCtl.DPR, y / skyCtl.DPR, NOTE_BURSTS[myIdx - 1]), 300);
@@ -961,11 +1136,13 @@ document.getElementById("lightRocket").addEventListener("click", function () {
   this.textContent = "🔥 Bhaag peeche!!";
   const spark = document.getElementById("fuseSpark");
   spark.hidden = false;
+  SFX.crackle(7);
   /* fuse jalta hai */
   gsap.fromTo(spark, { scale: 0.6 }, { scale: 1.3, duration: 0.12, repeat: 9, yoyo: true });
   setTimeout(() => {
     spark.hidden = true;
     document.getElementById("rocketFlame").hidden = false;
+    SFX.whoosh();
     gsap.to("#launchPad", { x: 3, duration: 0.05, repeat: 11, yoyo: true }); // dharti hili
     skyCtl = skyCtl || startSkyEngine();
     /* trail sparks while flying */
@@ -985,6 +1162,7 @@ document.getElementById("lightRocket").addEventListener("click", function () {
       onComplete: () => {
         clearInterval(trail);
         /* 💥 naam aasman me — patakhe ke particles se */
+        SFX.boom(); SFX.crackle();
         skyCtl.burst(skyCtl.W * 0.5, skyCtl.H * 0.28, 170, 8.5);
         setTimeout(() => skyCtl.nameInSky(skyCtl.W * 0.5, skyCtl.H * 0.2, "KUTTIYA ❤"), 350);
         litCount = 1;
@@ -1011,6 +1189,7 @@ const NOTE_TEXT =
 
 document.getElementById("rocketNext").addEventListener("click", () => {
   if (stopSkyShow) { stopSkyShow(); stopSkyShow = null; }
+  switchTheme("note");
   levelSplash("LEVEL 3 ✍️ WISHING NOTE", () => {
     showScreen("rocketScreen", "noteScreen");
     setTimeout(typeNote, 700);
@@ -1028,6 +1207,7 @@ function typeNote() {
       return;
     }
     body.textContent += NOTE_TEXT[i++];
+    if (i % 3 === 0) SFX.tick();
   }, reduceMotion ? 4 : 34);
   document.getElementById("notePaper").addEventListener("click", () => (noteTyped = true), { once: true });
 }
@@ -1045,6 +1225,7 @@ function finishNote() {
 
 /* ============ LEVEL 4: CHEERS 🥂 ============ */
 document.getElementById("noteNext").addEventListener("click", () => {
+  switchTheme("cheers");
   levelSplash("LEVEL 4 🥂 CHEERS WITH BESTIE", () => showScreen("noteScreen", "cheersScreen"));
 });
 
@@ -1065,6 +1246,7 @@ function startPour(e) {
   if (pourDone) return;
   e.preventDefault();
   pourBottle.hidden = false;
+  pourStart();
   gsap.fromTo(pourBottle, { y: -4 }, { y: 2, duration: 0.18, repeat: -1, yoyo: true });
   clearInterval(pourTick);
   pourTick = setInterval(() => {
@@ -1076,6 +1258,7 @@ function stopPour() {
   if (pourDone || !pourTick) return;
   clearInterval(pourTick);
   pourTick = null;
+  pourStop();
   gsap.killTweensOf(pourBottle);
   pourBottle.hidden = true;
   if (juice >= 60 && juice <= 100) {
@@ -1093,6 +1276,8 @@ function stopPour() {
 function spillJuice() {
   clearInterval(pourTick);
   pourTick = null;
+  pourStop();
+  SFX.nah();
   gsap.killTweensOf(pourBottle);
   pourBottle.hidden = true;
   const g = document.getElementById("glassR").getBoundingClientRect();
@@ -1120,6 +1305,7 @@ const TOAST_REACTS = [
 ];
 document.querySelectorAll(".toast-opt").forEach((b, i) => {
   b.addEventListener("click", () => {
+    SFX.yay();
     document.getElementById("cheersLine").textContent = TOAST_REACTS[i];
     document.getElementById("toastPick").hidden = true;
     const cb = document.getElementById("clinkBtn"), pw = document.getElementById("powerWrap");
@@ -1134,6 +1320,7 @@ let clinkPower = 0, clinkDecay = null, clinked = false;
 document.getElementById("clinkBtn").addEventListener("click", function () {
   if (clinked) return;
   clinkPower = Math.min(100, clinkPower + 15);
+  SFX.pop();
   document.getElementById("powerBar").style.width = clinkPower + "%";
   gsap.fromTo(this, { scale: 1.07 }, { scale: 1, duration: 0.15 });
   if (!clinkDecay)
@@ -1154,6 +1341,7 @@ function doClink(btn) {
   gsap.to(R, { x: -52, rotation: -14, duration: 0.3, ease: "power3.in", onComplete: () => {
     const ting = document.getElementById("ting");
     ting.hidden = false;
+    SFX.ting(); SFX.yay(); SFX.crackle(6);
     gsap.fromTo(ting, { scale: 0.3, opacity: 0 }, { scale: 1.4, opacity: 1, duration: 0.35, ease: "back.out(2)" });
     confettiAt(ting);
     gsap.fromTo("#cheersScreen", { x: -7 }, { x: 7, duration: 0.05, repeat: 9, yoyo: true, clearProps: "x" });
@@ -1170,6 +1358,7 @@ function doClink(btn) {
 
 /* LEVEL 5: overlay band, hero/ticket pe */
 document.getElementById("nyEnter2").addEventListener("click", () => {
+  switchTheme("journey");
   nyIntro.classList.add("closed");
   document.body.classList.remove("intro-open");
   gsap.to(nyIntro, { yPercent: -100, duration: 0.9, ease: "power3.inOut", onComplete: () => {
@@ -1272,6 +1461,7 @@ function renderQuiz() {
     b.addEventListener("click", () => {
       if (ok) {
         quizTaunt.textContent = "Sahi jawab! 🎉";
+        SFX.yay();
         confettiAt(b);
         quizIdx++;
         gsap.to(quizCard, { rotationY: 90, duration: 0.3, ease: "power2.in", onComplete: () => {
@@ -1290,6 +1480,7 @@ function renderQuiz() {
         }});
       } else {
         quizTaunt.textContent = taunt;
+        SFX.nah();
         b.classList.add("wrong-shake");
         gsap.fromTo(quizCard, { x: -10 }, { x: 0, duration: 0.4, ease: "elastic.out(1,.3)" });
         setTimeout(() => b.classList.remove("wrong-shake"), 600);
@@ -1330,9 +1521,10 @@ function initScratch() {
   sx.font = "500 13px JetBrains Mono, monospace";
   sx.fillText("(mehnat kar le thodi)", c.width / 2, c.height / 2 + 16);
 
-  let scratching = false, done = false;
+  let scratching = false, done = false, lastScr = 0;
   const scratch = (e) => {
     if (!scratching || done) return;
+    if (performance.now() - lastScr > 90) { SFX.scratch(); lastScr = performance.now(); }
     const r = c.getBoundingClientRect();
     const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
     const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
@@ -1349,6 +1541,7 @@ function initScratch() {
     for (let i = 3; i < d.length; i += 64) if (d[i] < 40) clear++;
     if (clear / (d.length / 64) > 0.45) {
       done = true;
+      SFX.yay();
       c.style.transition = "opacity .8s";
       c.style.opacity = "0";
       document.getElementById("scratchHint").textContent = "Dekha? Itni mehnat pehli baar ki hogi tune 😂";
@@ -1364,6 +1557,7 @@ function initScratch() {
 
 /* ============ LEVEL 9: PATAKHA PHODO 🧨 ============ */
 function startPatakha() {
+  switchTheme("patakha");
   document.getElementById("scratchStep").hidden = true;
   levelSplash("LEVEL 9 🧨 PATAKHA PHODO");
   const step = document.getElementById("patakhaStep");
@@ -1387,6 +1581,7 @@ function startPatakha() {
     moveTimer = setTimeout(() => { place(); schedule(); }, 1400); // bhagta hai!
   };
   cracker.addEventListener("click", () => {
+    SFX.pop(); SFX.crackle(5);
     popped++;
     countEl.textContent = `Phode: ${popped}/8`;
     confettiAt(cracker);
@@ -1408,6 +1603,7 @@ function unlockArrival() {
   document.getElementById("taskDone").hidden = false;
 }
 document.getElementById("goArrival").addEventListener("click", () => {
+  switchTheme("arrival");
   levelSplash("LEVEL 10 ❤️ PLATFORM 2027");
   arrival.classList.remove("locked");
   arrival.scrollIntoView({ behavior: "smooth" });
@@ -1423,6 +1619,7 @@ let finaleDone = false;
 document.getElementById("boomBtn").addEventListener("click", () => {
   if (finaleDone) return;
   finaleDone = true;
+  switchTheme("finale");
   const fin = document.getElementById("finale");
   fin.hidden = false;
   document.body.style.overflow = "hidden";
@@ -1441,8 +1638,10 @@ document.getElementById("boomBtn").addEventListener("click", () => {
   const XS = [0.5, 0.18, 0.82, 0.32, 0.68, 0.1, 0.9, 0.42, 0.58, 0.25];
   XS.forEach((xf, i) => {
     setTimeout(() => {
+      SFX.whoosh();
       eng.fire(xf, 0.1 + Math.random() * 0.32, (x, y) => {
         const pal = PALS[i % PALS.length];
+        SFX.boom(); SFX.crackle();
         eng.burst(x, y, 160 + Math.random() * 80, 8 + Math.random() * 3.5, pal);
         /* double-dhamaka crackle */
         setTimeout(() => {
@@ -1464,6 +1663,7 @@ document.getElementById("boomBtn").addEventListener("click", () => {
   /* the end */
   setTimeout(() => {
     const end = document.getElementById("finaleEnd");
+    SFX.yay();
     end.hidden = false;
     gsap.fromTo(end, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.8 });
   }, 600 + 10 * 850 + 2600);
