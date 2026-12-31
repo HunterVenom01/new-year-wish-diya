@@ -690,6 +690,11 @@ const NOTE_BURSTS = [
   "🏋️‍♀️ Gym 4 din se zyada chal jaye",
   "⏰ '5 min' sach me 5 min ho",
   "🎭 Drama 50% off ho jaye 2027 me",
+  "📞 43 missed calls ka world record na toote",
+  "🤳 147 selfie → 1 post, ratio sudhar ja",
+  "🧠 Overthinking ka chashma utaar is saal",
+  "😤 'Kuch nahi yaar, tu bata' bolna band kar",
+  "❤️ Baaki sab badal ja, par aisi hi pagal rehna",
 ];
 let stopSkyShow = null;
 let skyCtl = null;
@@ -707,11 +712,11 @@ function startSkyEngine() {
   const rockets = [], parts = [], seekers = [];
   let flash = 0, running = true;
 
-  function launch(xf, apexf, onBoom) {
+  function launch(xf, apexf, onBoom, col) {
     rockets.push({
       x: W * xf, y: H + 30, wob: Math.random() * 6.28,
-      vy: -(H * 0.011 + Math.random() * H * 0.002),
-      apex: H * apexf, onBoom,
+      vy: -(H * 0.0085 + Math.random() * H * 0.0015),
+      apex: H * apexf, onBoom, col: col || "#ffd98e",
     });
   }
   function burst(x, y, n, pow) {
@@ -783,12 +788,37 @@ function startSkyEngine() {
       r.x += Math.sin(r.wob) * 0.6 * DPR;
       r.y += r.vy;
       r.vy *= 0.991;
-      parts.push({ x: r.x + (Math.random() * 4 - 2) * DPR, y: r.y + 6 * DPR,
-        vx: (Math.random() * 1.2 - 0.6) * DPR, vy: (1.5 + Math.random()) * DPR,
-        life: 0.6, dk: 0.03, c: "#ffca7a", r: (0.8 + Math.random()) * DPR });
+      /* ghana spark trail */
+      for (let k = 0; k < 2; k++)
+        parts.push({ x: r.x + (Math.random() * 5 - 2.5) * DPR, y: r.y + (14 + Math.random() * 6) * DPR,
+          vx: (Math.random() * 1.4 - 0.7) * DPR, vy: (1.8 + Math.random() * 1.4) * DPR,
+          life: 0.75, dk: 0.028, c: Math.random() < 0.7 ? "#ffca7a" : "#ff9a5e", r: (0.8 + Math.random()) * DPR });
+      /* real rocket shape: glow + nose + body + phadphadata flame */
+      x2.save();
+      x2.translate(r.x, r.y);
+      x2.rotate(Math.sin(r.wob) * 0.08);
+      const gl = x2.createRadialGradient(0, 0, 0, 0, 0, 24 * DPR);
+      gl.addColorStop(0, "rgba(255,240,200,.45)");
+      gl.addColorStop(1, "rgba(255,240,200,0)");
+      x2.fillStyle = gl;
+      x2.beginPath(); x2.arc(0, 0, 24 * DPR, 0, 6.29); x2.fill();
+      x2.fillStyle = r.col;
+      x2.fillRect(-2.8 * DPR, -8 * DPR, 5.6 * DPR, 15 * DPR);
       x2.fillStyle = "#fff8ec";
-      x2.beginPath(); x2.arc(r.x, r.y, 2.4 * DPR, 0, 6.29); x2.fill();
-      if (r.y <= r.apex || r.vy > -1.2 * DPR) {
+      x2.beginPath();
+      x2.moveTo(0, -15 * DPR); x2.lineTo(-2.8 * DPR, -7.5 * DPR); x2.lineTo(2.8 * DPR, -7.5 * DPR);
+      x2.closePath(); x2.fill();
+      const fl = (11 + Math.random() * 10) * DPR;
+      x2.fillStyle = "#ffca7a";
+      x2.beginPath();
+      x2.moveTo(-2.2 * DPR, 7 * DPR); x2.lineTo(2.2 * DPR, 7 * DPR); x2.lineTo(0, 7 * DPR + fl);
+      x2.closePath(); x2.fill();
+      x2.fillStyle = "#fff4d6";
+      x2.beginPath();
+      x2.moveTo(-1.1 * DPR, 7 * DPR); x2.lineTo(1.1 * DPR, 7 * DPR); x2.lineTo(0, 7 * DPR + fl * 0.55);
+      x2.closePath(); x2.fill();
+      x2.restore();
+      if (r.y <= r.apex || r.vy > -1.0 * DPR) {
         rockets.splice(i, 1);
         r.onBoom(r.x, r.y);
       }
@@ -854,8 +884,19 @@ function updateRocketCount() {
     : `🧨 ${litCount}/10 jale — ruk mat, aur jala 🔥`;
 }
 
+let flightBusy = false;
+
+function flashCountMsg(msg) {
+  const el = document.getElementById("rocketCount");
+  const old = el.textContent;
+  el.textContent = msg;
+  setTimeout(() => { if (el.textContent === msg) el.textContent = old; }, 1300);
+}
+
 function fireMini(b) {
   if (b.dataset.lit || !skyCtl) return;
+  if (flightBusy) { flashCountMsg("Oye oye! Ek ek karke 😤 pehla phatne de"); return; }
+  flightBusy = true;
   b.dataset.lit = "1";
   const fuse = b.querySelector(".mr-fuse");
   fuse.classList.add("burning");
@@ -866,20 +907,18 @@ function fireMini(b) {
     const myIdx = litCount; /* big rocket ke baad 1..9 */
     litCount++;
     updateRocketCount();
-    const apex = myIdx <= 4 ? 0.4 + (myIdx % 2) * 0.12 : 0.15 + Math.random() * 0.3;
+    const apex = 0.38 + (myIdx % 3) * 0.08;
+    const col = b.style.getPropertyValue("--c").trim() || "#ffd98e";
     skyCtl.fire(xf, apex, (x, y) => {
-      if (myIdx >= 1 && myIdx <= 4) {
-        /* in 4 ke phatne se note girta hai */
-        skyCtl.burst(x, y, 120, 7);
-        setTimeout(() => skyCtl.noteAt(x / skyCtl.DPR, y / skyCtl.DPR, NOTE_BURSTS[myIdx - 1]), 300);
-      } else {
-        skyCtl.burst(x, y, 110 + Math.random() * 60, 6 + Math.random() * 3.5);
-        if (Math.random() < 0.55) {
-          setTimeout(() => {
-            for (let k = 0; k < 3; k++)
-              skyCtl.burst(x + (Math.random() * 260 - 130) * skyCtl.DPR, y + (Math.random() * 160 - 80) * skyCtl.DPR, 26, 3.2);
-          }, 450);
-        }
+      setTimeout(() => { flightBusy = false; }, 650);
+      /* har rocket ke phatne se ek note girta hai */
+      skyCtl.burst(x, y, 110 + Math.random() * 60, 6.5 + Math.random() * 2.5);
+      setTimeout(() => skyCtl.noteAt(x / skyCtl.DPR, y / skyCtl.DPR, NOTE_BURSTS[myIdx - 1]), 300);
+      if (Math.random() < 0.5) {
+        setTimeout(() => {
+          for (let k = 0; k < 3; k++)
+            skyCtl.burst(x + (Math.random() * 260 - 130) * skyCtl.DPR, y + (Math.random() * 160 - 80) * skyCtl.DPR, 26, 3.2);
+        }, 450);
       }
       if (litCount >= 10) {
         setTimeout(() => {
@@ -888,7 +927,7 @@ function fireMini(b) {
           gsap.fromTo(nxt, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 });
         }, 2200);
       }
-    });
+    }, col);
   }, 450);
 }
 
