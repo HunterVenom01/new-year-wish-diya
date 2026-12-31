@@ -10,7 +10,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body class="intro-open">
+
+<!-- ============ NEW YEAR WISH INTRO (reel style) ============ -->
+<div class="ny-intro" id="nyIntro">
+  <canvas id="nyFireworks"></canvas>
+  <div class="lanterns"></div>
+  <div class="ny-stage">
+    <div class="ny-ask-wrap" id="nyAskWrap">
+      <p class="ny-date">31 December 2026 · 11:59 PM</p>
+      <h1 class="ny-ask">Diya,<br/>taiyaar hai? 🎆</h1>
+      <p class="ny-sub">Ek minute mein saal badal jayega. Teri aadatein nahi badlengi, par saal badal jayega.</p>
+      <button class="boom-btn" id="nyGo">⏳ Countdown shuru kar</button>
+    </div>
+    <div class="ny-count" id="nyCount" hidden><span id="nyNum">10</span></div>
+    <div class="ny-wish" id="nyWish" hidden>
+      <p class="ny-happy">HAPPY NEW YEAR</p>
+      <p class="ny-year">2027</p>
+      <p class="ny-name">Diya urf Kuttiya ji ❤️</p>
+      <p class="ny-line">Naya saal mubarak pagli! Ab tere liye ek poori train journey ready hai —<br/>har station pe teri bezzati, ekdum VIP treatment 😌</p>
+      <button class="boom-btn" id="nyEnter">🚂 Journey shuru kar</button>
+    </div>
+  </div>
+</div>
 
 <!-- ============ HERO : THE TICKET ============ -->
 <header class="hero">
@@ -23,7 +45,7 @@
 
   <p class="hero-kicker">Indian Railways of Bezzati presents</p>
   <h1 class="hero-title">Bezzati<br/>Express</h1>
-  <p class="hero-sub">2025 → 2026 · Non-stop nahi hai, har station pe teri besti hogi.</p>
+  <p class="hero-sub">2026 → 2027 · Non-stop nahi hai, har station pe teri besti hogi.</p>
 
   <div class="ticket-wrap">
     <div class="ticket" id="ticket">
@@ -31,8 +53,8 @@
         <p class="t-label">Passenger</p>
         <p class="t-big">DIYA <span class="t-aka">urf Kuttiya ji 🐾</span></p>
         <div class="t-row">
-          <div><p class="t-label">From</p><p class="t-val">2025 (Flop Era)</p></div>
-          <div><p class="t-label">To</p><p class="t-val">2026 (Dekhte hai)</p></div>
+          <div><p class="t-label">From</p><p class="t-val">2026 (Flop Era)</p></div>
+          <div><p class="t-label">To</p><p class="t-val">2027 (Dekhte hai)</p></div>
         </div>
         <div class="t-row">
           <div><p class="t-label">Train</p><p class="t-val">12026 · Hunter Superfast Exp</p></div>
@@ -44,7 +66,7 @@
         </div>
       </div>
       <div class="ticket-right">
-        <p class="t-platform">PF<br/><span>2026</span></p>
+        <p class="t-platform">PF<br/><span>2027</span></p>
         <p class="t-depart">Departs: 31 Dec, 11:59 PM</p>
       </div>
       <div class="ticket-punch"></div>
@@ -68,7 +90,8 @@
       <div class="stars stars-b"></div>
     </div>
 
-    <!-- the big winding map; camera follows the train -->
+    <!-- the big winding map; camera follows the train (3D tilted board) -->
+    <div class="board3d">
     <div class="map" id="map">
       <svg id="mapSvg" viewBox="0 0 3000 2100" width="3000" height="2100" aria-hidden="true"></svg>
       <!-- stations are injected here by script.js -->
@@ -79,7 +102,7 @@
       </div>
 
       <div class="train" id="train" aria-hidden="true">
-        <div class="train-name">HUNTER SUPERFAST EXP · 2026 UP</div>
+        <div class="train-name">HUNTER SUPERFAST EXP · 2027 UP</div>
         <div class="train-flip">
         <svg viewBox="0 0 560 160" class="train-svg">
         <!-- coach 2 -->
@@ -120,6 +143,9 @@
         <div class="smoke"></div>
       </div>
     </div>
+    </div>
+
+    <div class="card-modal" id="cardModal" hidden><div class="card-modal-inner" id="cardModalInner"></div></div>
 
     <!-- route map strip -->
     <div class="route-map" aria-hidden="true">
@@ -171,7 +197,7 @@
     <!-- unlocked -->
     <div class="task-done" id="taskDone" hidden>
       <p class="task-done-big">🔓 Gate khul gaya!</p>
-      <button class="boom-btn" id="goArrival">Platform 2026 pe utar 🚉</button>
+      <button class="boom-btn" id="goArrival">Platform 2027 pe utar 🚉</button>
     </div>
   </div>
 </section>
@@ -186,7 +212,7 @@
   <canvas id="fireworks"></canvas>
 
   <div class="arrival-inner">
-    <p class="arr-kicker">Last stop · Platform 2026</p>
+    <p class="arr-kicker">Last stop · Platform 2027</p>
     <h2 class="arr-title">Utar ja. Pahunch gayi.</h2>
 
     <figure class="polaroid" id="polaroid">
@@ -200,7 +226,7 @@
     </figure>
 
     <div class="evidence">
-      <p class="evidence-title">Kaand Album 2019–2025 — court mein pesh kiya jayega 📂⚖️</p>
+      <p class="evidence-title">Kaand Album 2020–2026 — court mein pesh kiya jayega 📂⚖️</p>
       <div class="evidence-strip" id="albumWall"></div>
     </div>
 
@@ -209,7 +235,7 @@
       <p>2027 mein humari dosti ke pure <strong>7 saal</strong> ho jayenge 🫂 7 saal
       teri bakchodi, tera drama, tera '5 min mein aa rahi hu' — sab jhela hai maine,
       bina kisi award ke 🏅 Par sach bolu? Tere jaisi pagal, ziddi, drama-queen
-      dost har janam mein chahiye. 2026 mein bhi aise hi reh — bas thoda kam
+      dost har janam mein chahiye. 2027 mein bhi aise hi reh — bas thoda kam
       irritating. Thoda sa. Please 🙏😂</p>
       <p class="arr-wish">Happy New Year, Diya ❤️🎆</p>
       <p class="arr-sign">— tera sabse purana, sabse acha (aur sabse handsome 😎) dost</p>
@@ -218,7 +244,7 @@
     <button class="boom-btn" id="boomBtn">🎆 Phod de phatake</button>
   </div>
 
-  <footer class="footer">Made with 50% pyaar, 50% bezzati · 2026</footer>
+  <footer class="footer">Made with 50% pyaar, 50% bezzati · 2027</footer>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>

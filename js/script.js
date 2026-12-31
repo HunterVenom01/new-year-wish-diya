@@ -13,7 +13,7 @@ const WISHES = [
     text: "Welcome aboard, Diya ji 🙏 Seat belt nahi hai, kyunki teri life waise bhi bina brake ke chal rahi hai 🚨😂",
   },
   {
-    name: "FLASHBACK HALT · 2019",
+    name: "FLASHBACK HALT · 2020",
     emoji: "📸💀",
     img: "images/diya-09.jpg",
     imgCap: "Exhibit A: bachpan se hi full drama 🧾",
@@ -45,7 +45,7 @@ const WISHES = [
     emoji: "⏰🐢",
     img: "images/diya-16.jpg",
     imgCap: "Ghadi pehni hai. Time phir bhi nahi dekhti ⌚🤡",
-    text: "'5 min mein aa rahi hu' — 2019 se sun raha hu ye jhooth 🤥 Ye train bhi teri wajah se 7 saal late chal rahi hai 🚂💨",
+    text: "'5 min mein aa rahi hu' — 2020 se sun raha hu ye jhooth 🤥 Ye train bhi teri wajah se 7 saal late chal rahi hai 🚂💨",
   },
   {
     name: "MISSED CALL MUSEUM",
@@ -80,7 +80,7 @@ const ALBUM = [
   { img: "images/diya-08.jpg", cap: "'Candid' — 32 retakes ke baad 😴📸" },
   { img: "images/diya-11.jpg", cap: "Guitar: 1 · Bajana aata hai: 0 🎸💀" },
   { img: "images/diya-12.jpg", cap: "Model in khet — Vogue ne number block kar diya 🌾📵" },
-  { img: "images/diya-13.jpg", cap: "2019 ka filter crime — FIR banti hai 🚔😂" },
+  { img: "images/diya-13.jpg", cap: "2020 ka filter crime — FIR banti hai 🚔😂" },
   { img: "images/diya-14.jpg", cap: "Itni brightness? Photo nahi, tubelight hai 💡" },
   { img: "images/diya-15.jpg", cap: "Guitar acting: Season 2 🎬🎸" },
   { img: "images/diya-18.jpg", cap: "Step yaad nahi tha, confidence full 💃😂" },
@@ -149,15 +149,6 @@ WISHES.forEach((w, i) => {
   el.style.left = pt.x + "px";
   el.style.top = pt.y - 14 + "px";
   el.innerHTML = `
-    <div class="station-card">
-      <div class="station-photo">
-        <img src="${w.img}" alt="Diya" loading="lazy"/>
-        <span class="station-photo-cap">${w.imgCap}</span>
-      </div>
-      <span class="emoji">${w.emoji}</span>
-      <p>${w.text}</p>
-      <button class="depart-btn" type="button">Aage chalo 🚂</button>
-    </div>
     <div class="gift" role="button" tabindex="0" aria-label="Gift kholo">
       <div class="gift-lid"></div>
       <div class="gift-box">🎀</div>
@@ -214,7 +205,8 @@ function camTick() {
   map.style.transform = `translate(${mx}px, ${my}px) scale(${CAM_S})`;
   let r = gsap.getProperty(train, "rotation") % 360;
   if (r < 0) r += 360;
-  trainFlip.style.transform = r > 90 && r < 270 ? "scaleY(-1)" : "";
+  /* billboard: board tilted hai, train khadi rehti hai; left jaate waqt flip */
+  trainFlip.style.transform = (r > 90 && r < 270 ? "scaleY(-1) " : "") + "rotateX(-13deg)";
 }
 const RAIL = (a, b) => ({
   path: "#railPath", align: "#railPath", alignOrigin: [0.5, 0.62],
@@ -227,7 +219,7 @@ gsap.to(train, { motionPath: RAIL(0, 0.004), duration: 0.01, onUpdate: camTick }
 const routeLine = document.getElementById("routeLine");
 const routeNames = document.getElementById("routeNames");
 const routeTrain = document.getElementById("routeTrain");
-const SHORT = ["BESTI", "2019", "OVRTHNK", "DRAMA", "SELFIE", "LATE", "MISSD", "7 SAAL", "SENTI"];
+const SHORT = ["BESTI", "2020", "OVRTHNK", "DRAMA", "SELFIE", "LATE", "MISSD", "7 SAAL", "SENTI"];
 WISHES.forEach((w, i) => {
   const pct = (i / (WISHES.length - 1)) * 100;
   const dot = document.createElement("span");
@@ -336,11 +328,35 @@ function confettiAt(el) {
   }
 }
 
-/* ---- station mini-games: kuch stations pe extra surprise 🎮 ---- */
+/* ---- station card: viewport ke beech modal me khulta hai (no overlap) ---- */
+const cardModal = document.getElementById("cardModal");
+const cardModalInner = document.getElementById("cardModalInner");
+
 function revealCard(st, card, i) {
-  card.classList.add("revealed");
-  gsap.to(card, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.6)" });
-  hint.textContent = `Station ${i + 1}/${WISHES.length} · ${WISHES[i].name}`;
+  const w = WISHES[i];
+  const last = i === WISHES.length - 1;
+  hint.textContent = `Station ${i + 1}/${WISHES.length} · ${w.name}`;
+  cardModalInner.innerHTML = `
+    <div class="station-card revealed">
+      <div class="station-photo">
+        <img src="${w.img}" alt="Diya"/>
+        <span class="station-photo-cap">${w.imgCap}</span>
+      </div>
+      <span class="emoji">${w.emoji}</span>
+      <p>${w.text}</p>
+      <button class="depart-btn" type="button">${last ? "Aakhri gate pe chal 😏 →" : "Aage chalo 🚂"}</button>
+    </div>`;
+  cardModal.hidden = false;
+  gsap.fromTo(cardModalInner, { scale: 0.7, y: 50, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.55, ease: "back.out(1.5)" });
+  cardModalInner.querySelector(".depart-btn").addEventListener("click", () => {
+    gsap.to(cardModalInner, { scale: 0.8, opacity: 0, duration: 0.3, onComplete: () => (cardModal.hidden = true) });
+    if (!last) driveTo(i + 1);
+    else {
+      hint.textContent = "Saare station ho gaye! 🎉 Ab aakhri gate…";
+      document.getElementById("journeyNext").classList.add("show");
+      document.getElementById("task").scrollIntoView({ behavior: "smooth" });
+    }
+  });
 }
 
 /* MISSED CALL MUSEUM: fake incoming call pehle 📞 */
@@ -397,7 +413,7 @@ const MINI_GAMES = { "MISSED CALL MUSEUM": callGame, "OVERTHINKING NAGAR": bubbl
 
 stations.forEach((st, i) => {
   const gift = st.querySelector(".gift");
-  const card = st.querySelector(".station-card");
+  const card = null;
   const openGift = () => {
     /* gift sirf tab khulta hai jab train ISI station pe rukki ho */
     if (currentStop !== i || !gift.classList.contains("ready") || gift.classList.contains("opened")) return;
@@ -415,15 +431,6 @@ stations.forEach((st, i) => {
   };
   gift.addEventListener("click", openGift);
   gift.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") openGift(); });
-
-  st.querySelector(".depart-btn").addEventListener("click", () => {
-    gsap.to(card, { opacity: 0, y: 20, duration: 0.4 });
-    if (i < WISHES.length - 1) driveTo(i + 1);
-    else {
-      hint.textContent = "Saare station ho gaye! 🎉 Ab aakhri gate…";
-      document.getElementById("journeyNext").classList.add("show");
-    }
-  });
 });
 
 document.getElementById("journeyNext").addEventListener("click", () => {
@@ -544,59 +551,56 @@ if (!reduceMotion) {
 }
 
 /* ============================================================
-   Fireworks (canvas) — ambient in arrival, burst on button
+   Fireworks engine (reusable) 🎆
    ============================================================ */
-const canvas = document.getElementById("fireworks");
-const ctx = canvas.getContext("2d");
-let particles = [];
-let arrivalVisible = false;
-
-function sizeCanvas() {
-  canvas.width = canvas.offsetWidth;
-  canvas.height = canvas.offsetHeight;
-}
-sizeCanvas();
-window.addEventListener("resize", sizeCanvas);
-
 const COLORS = ["#ffb03a", "#ff6b8a", "#ffd98e", "#fff4e6", "#b89aff"];
 
-function burst(x, y, count = 60) {
-  for (let i = 0; i < count; i++) {
-    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
-    const speed = 2 + Math.random() * 4.5;
-    particles.push({
-      x, y,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      life: 1,
-      decay: 0.012 + Math.random() * 0.015,
-      color: COLORS[(Math.random() * COLORS.length) | 0],
-      size: 1.5 + Math.random() * 2,
-    });
+function createFireworks(canvasEl) {
+  const cx = canvasEl.getContext("2d");
+  let particles = [];
+  const size = () => { canvasEl.width = canvasEl.offsetWidth; canvasEl.height = canvasEl.offsetHeight; };
+  size();
+  window.addEventListener("resize", size);
+  function burst(x, y, count = 60) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+      const speed = 2 + Math.random() * 4.5;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        life: 1, decay: 0.012 + Math.random() * 0.015,
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        size: 1.5 + Math.random() * 2,
+      });
+    }
   }
+  (function tick() {
+    cx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+    particles = particles.filter((p) => p.life > 0);
+    for (const p of particles) {
+      p.x += p.vx; p.y += p.vy;
+      p.vy += 0.045; p.vx *= 0.985;
+      p.life -= p.decay;
+      cx.globalAlpha = Math.max(p.life, 0);
+      cx.fillStyle = p.color;
+      cx.beginPath();
+      cx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      cx.fill();
+    }
+    cx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  })();
+  return { burst, el: canvasEl, count: () => particles.length };
 }
 
-function tick() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  particles = particles.filter((p) => p.life > 0);
-  for (const p of particles) {
-    p.x += p.vx; p.y += p.vy;
-    p.vy += 0.045; p.vx *= 0.985;
-    p.life -= p.decay;
-    ctx.globalAlpha = Math.max(p.life, 0);
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-  requestAnimationFrame(tick);
-}
-tick();
+/* arrival fireworks */
+const arrFw = createFireworks(document.getElementById("fireworks"));
+const canvas = arrFw.el;
+const burst = arrFw.burst;
+let arrivalVisible = false;
 
-/* ambient fireworks while arrival section is on screen */
 setInterval(() => {
-  if (arrivalVisible && !reduceMotion && particles.length < 400) {
+  if (arrivalVisible && !reduceMotion && arrFw.count() < 400) {
     burst(canvas.width * (0.15 + Math.random() * 0.7), canvas.height * (0.1 + Math.random() * 0.35), 40);
   }
 }, 1700);
@@ -605,6 +609,73 @@ new IntersectionObserver(
   ([entry]) => (arrivalVisible = entry.isIntersecting),
   { threshold: 0.25 }
 ).observe(document.getElementById("arrival"));
+
+/* ============================================================
+   NEW YEAR WISH INTRO — reel style: countdown → 2027 burst 🎆
+   ============================================================ */
+const nyIntro = document.getElementById("nyIntro");
+const nyFw = createFireworks(document.getElementById("nyFireworks"));
+let nyWishOn = false;
+
+document.getElementById("nyGo").addEventListener("click", () => {
+  gsap.to(document.getElementById("nyAskWrap"), { opacity: 0, y: -30, duration: 0.4, onComplete: () => (document.getElementById("nyAskWrap").style.display = "none") });
+  const cd = document.getElementById("nyCount");
+  const num = document.getElementById("nyNum");
+  cd.hidden = false;
+  let n = 10;
+  const step = () => {
+    if (n === 0) { cd.hidden = true; nyWishReveal(); return; }
+    num.textContent = n;
+    gsap.fromTo(num, { scale: 2.6, opacity: 0, rotationX: -80 }, { scale: 1, opacity: 1, rotationX: 0, duration: 0.6, ease: "back.out(1.8)" });
+    if (n <= 3) nyFw.burst(nyFw.el.width * Math.random(), nyFw.el.height * 0.3 * Math.random() + 40, 30);
+    n--;
+    setTimeout(step, n < 3 ? 1100 : 800);
+  };
+  step();
+});
+
+function nyWishReveal() {
+  nyWishOn = true;
+  const wish = document.getElementById("nyWish");
+  wish.hidden = false;
+  gsap.fromTo(".ny-happy", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" });
+  gsap.fromTo(".ny-year", { opacity: 0, scale: 0.3, rotationX: -90 }, { opacity: 1, scale: 1, rotationX: 0, duration: 1, delay: 0.25, ease: "elastic.out(1, 0.5)" });
+  gsap.fromTo(".ny-name", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, delay: 0.9 });
+  gsap.fromTo([".ny-line", "#nyEnter"], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, delay: 1.2, stagger: 0.15 });
+  for (let i = 0; i < 7; i++) {
+    setTimeout(() => nyFw.burst(nyFw.el.width * Math.random(), nyFw.el.height * (0.1 + Math.random() * 0.45), 70), i * 280);
+  }
+}
+
+/* ambient bursts while the wish screen is up */
+setInterval(() => {
+  if (nyWishOn && !reduceMotion && !nyIntro.classList.contains("closed") && nyFw.count() < 350) {
+    nyFw.burst(nyFw.el.width * Math.random(), nyFw.el.height * (0.1 + Math.random() * 0.4), 45);
+  }
+}, 1500);
+
+document.getElementById("nyEnter").addEventListener("click", () => {
+  nyIntro.classList.add("closed");
+  document.body.classList.remove("intro-open");
+  gsap.to(nyIntro, { yPercent: -100, duration: 0.9, ease: "power3.inOut", onComplete: () => (nyIntro.style.display = "none") });
+});
+
+/* ---- hero depth parallax (lens / layered feel) ---- */
+if (!reduceMotion && window.matchMedia("(pointer: fine)").matches) {
+  const hero = document.querySelector(".hero");
+  const layers = [
+    [hero.querySelector(".stars-a"), 10],
+    [hero.querySelector(".stars-b"), 22],
+    [hero.querySelector(".moon"), 16],
+    [hero.querySelector(".hero-title"), 7],
+    [hero.querySelector(".ticket-wrap"), 4],
+  ];
+  hero.addEventListener("mousemove", (e) => {
+    const dx = e.clientX / window.innerWidth - 0.5;
+    const dy = e.clientY / window.innerHeight - 0.5;
+    layers.forEach(([el, f]) => el && gsap.to(el, { x: -dx * f * 2, y: -dy * f * 2, duration: 0.6, overwrite: "auto" }));
+  });
+}
 
 /* ============================================================
    TASK STATION — the game gate before Platform 2026
