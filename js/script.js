@@ -434,6 +434,7 @@ stations.forEach((st, i) => {
 });
 
 document.getElementById("journeyNext").addEventListener("click", () => {
+  levelSplash("LEVEL 7 🧠 FINAL TEST — 10 SAWAL");
   document.getElementById("task").scrollIntoView({ behavior: "smooth" });
 });
 
@@ -462,7 +463,7 @@ boardBtn.addEventListener("click", () => {
   journeyStarted = true;
   ticketBooked = true;
   boardBtn.classList.add("gone");
-  trainArrives();
+  levelSplash("LEVEL 6 🚂 THE JOURNEY", trainArrives);
 });
 
 function trainArrives() {
@@ -654,10 +655,362 @@ setInterval(() => {
   }
 }, 1500);
 
+/* ---- level splash: har phase ek game level ---- */
+function levelSplash(text, cb) {
+  const d = document.createElement("div");
+  d.className = "level-splash";
+  d.innerHTML = `<span>${text}</span>`;
+  document.body.appendChild(d);
+  gsap.fromTo(d.firstChild, { scale: 0.4, opacity: 0, rotationX: -60 }, { scale: 1, opacity: 1, rotationX: 0, duration: 0.5, ease: "back.out(1.8)" });
+  setTimeout(() => {
+    gsap.to(d, { opacity: 0, duration: 0.4, onComplete: () => { d.remove(); cb && cb(); } });
+  }, 1400);
+}
+
+function showScreen(fromId, toId) {
+  const from = document.getElementById(fromId), to = document.getElementById(toId);
+  gsap.to(from, { opacity: 0, y: -30, duration: 0.35, onComplete: () => {
+    from.hidden = true; from.style.opacity = ""; from.style.transform = "";
+    to.hidden = false;
+    gsap.fromTo(to, { opacity: 0, y: 40, rotationX: 18 }, { opacity: 1, y: 0, rotationX: 0, duration: 0.6, ease: "power3.out" });
+  }});
+}
+
+/* ============ LEVEL 2: ROCKET NIGHT SHOW 🚀 ============ */
 document.getElementById("nyEnter").addEventListener("click", () => {
+  levelSplash("LEVEL 2 🚀 ROCKET NIGHT SHOW", () => showScreen("nyWish", "rocketScreen"));
+  nyWishOn = false;
+});
+
+const rocket = document.getElementById("rocket");
+
+/* ---- REAL SKY SHOW: canvas pe 5 rocket, pehle se naam banta hai, baaki se note girte hai ---- */
+const NOTE_BURSTS = [
+  "🙏 Akal aa jaye tujhe is saal",
+  "🏋️‍♀️ Gym 4 din se zyada chal jaye",
+  "⏰ '5 min' sach me 5 min ho",
+  "🎭 Drama 50% off ho jaye 2027 me",
+];
+let stopSkyShow = null;
+let skyCtl = null;
+
+function startSkyEngine() {
+  const cv = document.getElementById("skyShow");
+  cv.hidden = false;
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const W = (cv.width = innerWidth * DPR);
+  const H = (cv.height = innerHeight * DPR);
+  cv.style.width = innerWidth + "px";
+  cv.style.height = innerHeight + "px";
+  const x2 = cv.getContext("2d");
+  const COLORS = ["#ffd98e", "#ffb03a", "#ff6b8a", "#b89aff", "#fff4e6"];
+  const rockets = [], parts = [], seekers = [];
+  let flash = 0, running = true;
+
+  function launch(xf, apexf, onBoom) {
+    rockets.push({
+      x: W * xf, y: H + 30, wob: Math.random() * 6.28,
+      vy: -(H * 0.011 + Math.random() * H * 0.002),
+      apex: H * apexf, onBoom,
+    });
+  }
+  function burst(x, y, n, pow) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = Math.sqrt(Math.random()) * pow * DPR;
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 1, dk: 0.006 + Math.random() * 0.012,
+        c: COLORS[(Math.random() * COLORS.length) | 0], r: (1.1 + Math.random() * 1.7) * DPR });
+    }
+    flash = Math.min(1, flash + 0.5);
+  }
+  /* patakhe ke particles se naam likhna */
+  function nameInSky(cx, cy, text) {
+    const off = document.createElement("canvas");
+    const probe = off.getContext("2d");
+    let fs = 150 * DPR;
+    probe.font = `900 ${fs}px 'Bricolage Grotesque', sans-serif`;
+    const tw = probe.measureText(text).width;
+    if (tw > W * 0.92) fs *= (W * 0.92) / tw;
+    off.width = Math.ceil(W * 0.96);
+    off.height = Math.ceil(fs * 1.4);
+    const o = off.getContext("2d");
+    o.font = `900 ${fs}px 'Bricolage Grotesque', sans-serif`;
+    o.textAlign = "center";
+    o.textBaseline = "middle";
+    o.fillStyle = "#fff";
+    o.fillText(text, off.width / 2, off.height / 2);
+    const d = o.getImageData(0, 0, off.width, off.height).data;
+    const step = Math.max(3, Math.round(fs / 24));
+    for (let yy = 0; yy < off.height; yy += step)
+      for (let xx = 0; xx < off.width; xx += step)
+        if (d[(yy * off.width + xx) * 4 + 3] > 120)
+          seekers.push({
+            x: cx + (Math.random() * 90 - 45) * DPR, y: cy + (Math.random() * 90 - 45) * DPR,
+            tx: cx - off.width / 2 + xx, ty: cy - off.height / 2 + yy,
+            c: Math.random() < 0.72 ? "#ffd98e" : "#ff6b8a",
+            r: (1 + Math.random() * 1.2) * DPR, tw: Math.random() * 6.28,
+          });
+  }
+  /* burst point se note nikalta hai */
+  function noteAt(xpx, ypx, txt) {
+    const sp = document.createElement("p");
+    sp.className = "note-burst";
+    sp.textContent = txt;
+    sp.style.left = Math.min(Math.max(xpx, innerWidth * 0.26), innerWidth * 0.74) + "px";
+    sp.style.top = ypx + "px";
+    nyIntro.appendChild(sp);
+    gsap.set(sp, { xPercent: -50, yPercent: -50 });
+    gsap.fromTo(sp, { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(2)" });
+    gsap.to(sp, { y: -40, duration: 4.4, ease: "power1.out" });
+    gsap.to(sp, { opacity: 0, duration: 0.6, delay: 3.8, onComplete: () => sp.remove() });
+  }
+
+  function tick() {
+    if (!running) return;
+    x2.globalCompositeOperation = "source-over";
+    x2.fillStyle = "rgba(10, 8, 31, 0.24)";
+    x2.fillRect(0, 0, W, H);
+    if (flash > 0) {
+      x2.fillStyle = `rgba(255, 236, 200, ${flash * 0.16})`;
+      x2.fillRect(0, 0, W, H);
+      flash -= 0.06;
+    }
+    x2.globalCompositeOperation = "lighter";
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.wob += 0.3;
+      r.x += Math.sin(r.wob) * 0.6 * DPR;
+      r.y += r.vy;
+      r.vy *= 0.991;
+      parts.push({ x: r.x + (Math.random() * 4 - 2) * DPR, y: r.y + 6 * DPR,
+        vx: (Math.random() * 1.2 - 0.6) * DPR, vy: (1.5 + Math.random()) * DPR,
+        life: 0.6, dk: 0.03, c: "#ffca7a", r: (0.8 + Math.random()) * DPR });
+      x2.fillStyle = "#fff8ec";
+      x2.beginPath(); x2.arc(r.x, r.y, 2.4 * DPR, 0, 6.29); x2.fill();
+      if (r.y <= r.apex || r.vy > -1.2 * DPR) {
+        rockets.splice(i, 1);
+        r.onBoom(r.x, r.y);
+      }
+    }
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy;
+      p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.045 * DPR; /* drag + gravity */
+      p.life -= p.dk;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      x2.globalAlpha = Math.max(p.life, 0);
+      x2.fillStyle = p.c;
+      x2.beginPath(); x2.arc(p.x, p.y, p.r * (0.6 + p.life * 0.6), 0, 6.29); x2.fill();
+    }
+    for (const s of seekers) {
+      s.x += (s.tx - s.x) * 0.075;
+      s.y += (s.ty - s.y) * 0.075;
+      s.tw += 0.25;
+      x2.globalAlpha = 0.55 + Math.sin(s.tw) * 0.45;
+      x2.fillStyle = s.c;
+      x2.beginPath(); x2.arc(s.x, s.y, s.r, 0, 6.29); x2.fill();
+    }
+    x2.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  return {
+    DPR, W, H,
+    fire: launch, burst, nameInSky, noteAt,
+    stop: () => { running = false; cv.hidden = true; },
+  };
+}
+
+/* ---- 10 rocket, sab Diya khud jalayegi 🔥 ---- */
+const MINI_X = [3, 13, 23, 33, 43, 57, 67, 77, 87];
+const MINI_COLS = ["#ff6b8a", "#ffb03a", "#b89aff", "#5ad1b3", "#ff8e5e", "#ffd98e", "#f07ab8", "#8ab4ff", "#6de08c"];
+let litCount = 0;
+
+(function buildMiniRockets() {
+  const wrap = document.getElementById("miniRockets");
+  MINI_X.forEach((lx, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "mini-rocket";
+    b.setAttribute("aria-label", "Rocket jala");
+    b.style.left = lx + "%";
+    b.style.setProperty("--c", MINI_COLS[i]);
+    b.style.setProperty("--h", 38 + Math.round(Math.random() * 24) + "px");
+    b.style.rotate = (Math.random() * 7 - 3.5).toFixed(1) + "deg";
+    b.innerHTML = `<span class="mr-tip"></span><span class="mr-body"></span><span class="mr-stick"></span><span class="mr-fuse"></span>`;
+    b.addEventListener("click", () => fireMini(b));
+    wrap.appendChild(b);
+  });
+})();
+
+function updateRocketCount() {
+  const el = document.getElementById("rocketCount");
+  el.hidden = false;
+  el.textContent =
+    litCount >= 10 ? "🧨 10/10 — poora aasman tera ho gaya 🌌"
+    : litCount === 1 ? "🧨 1/10 jala — ab baaki 9 TU jalayegi. Tap kar 👇"
+    : `🧨 ${litCount}/10 jale — ruk mat, aur jala 🔥`;
+}
+
+function fireMini(b) {
+  if (b.dataset.lit || !skyCtl) return;
+  b.dataset.lit = "1";
+  const fuse = b.querySelector(".mr-fuse");
+  fuse.classList.add("burning");
+  setTimeout(() => {
+    const r = b.getBoundingClientRect();
+    const xf = (r.left + r.width / 2) / innerWidth;
+    b.style.visibility = "hidden";
+    const myIdx = litCount; /* big rocket ke baad 1..9 */
+    litCount++;
+    updateRocketCount();
+    const apex = myIdx <= 4 ? 0.4 + (myIdx % 2) * 0.12 : 0.15 + Math.random() * 0.3;
+    skyCtl.fire(xf, apex, (x, y) => {
+      if (myIdx >= 1 && myIdx <= 4) {
+        /* in 4 ke phatne se note girta hai */
+        skyCtl.burst(x, y, 120, 7);
+        setTimeout(() => skyCtl.noteAt(x / skyCtl.DPR, y / skyCtl.DPR, NOTE_BURSTS[myIdx - 1]), 300);
+      } else {
+        skyCtl.burst(x, y, 110 + Math.random() * 60, 6 + Math.random() * 3.5);
+        if (Math.random() < 0.55) {
+          setTimeout(() => {
+            for (let k = 0; k < 3; k++)
+              skyCtl.burst(x + (Math.random() * 260 - 130) * skyCtl.DPR, y + (Math.random() * 160 - 80) * skyCtl.DPR, 26, 3.2);
+          }, 450);
+        }
+      }
+      if (litCount >= 10) {
+        setTimeout(() => {
+          const nxt = document.getElementById("rocketNext");
+          nxt.hidden = false;
+          gsap.fromTo(nxt, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 });
+        }, 2200);
+      }
+    });
+  }, 450);
+}
+
+document.getElementById("lightRocket").addEventListener("click", function () {
+  this.disabled = true;
+  this.textContent = "🔥 Bhaag peeche!!";
+  const spark = document.getElementById("fuseSpark");
+  spark.hidden = false;
+  /* fuse jalta hai */
+  gsap.fromTo(spark, { scale: 0.6 }, { scale: 1.3, duration: 0.12, repeat: 9, yoyo: true });
+  setTimeout(() => {
+    spark.hidden = true;
+    document.getElementById("rocketFlame").hidden = false;
+    gsap.to("#launchPad", { x: 3, duration: 0.05, repeat: 11, yoyo: true }); // dharti hili
+    skyCtl = skyCtl || startSkyEngine();
+    /* trail sparks while flying */
+    const trail = setInterval(() => {
+      const r = rocket.getBoundingClientRect();
+      if (r.bottom < 0) return;
+      const t = document.createElement("span");
+      t.className = "trail-spark";
+      t.style.left = r.left + r.width / 2 + (Math.random() * 10 - 5) + "px";
+      t.style.top = r.bottom - 14 + "px";
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 700);
+    }, 40);
+    gsap.to(rocket, {
+      y: -window.innerHeight * 1.25, x: 30, rotation: 3,
+      duration: reduceMotion ? 0.6 : 1.7, ease: "power3.in",
+      onComplete: () => {
+        clearInterval(trail);
+        /* 💥 naam aasman me — patakhe ke particles se */
+        skyCtl.burst(skyCtl.W * 0.5, skyCtl.H * 0.28, 170, 8.5);
+        setTimeout(() => skyCtl.nameInSky(skyCtl.W * 0.5, skyCtl.H * 0.2, "KUTTIYA ❤"), 350);
+        litCount = 1;
+        updateRocketCount();
+        /* sky saaf dikhe — upar ka text hata, minis armed */
+        gsap.to(["#rocketScreen .lvl-tag", "#rocketScreen .ny-ask2", "#rocketHint", "#lightRocket"],
+          { opacity: 0, duration: 0.6, onComplete: () => { document.getElementById("lightRocket").style.display = "none"; } });
+        document.getElementById("miniRockets").classList.add("armed");
+        stopSkyShow = skyCtl.stop;
+      },
+    });
+  }, 1300);
+});
+
+/* ============ LEVEL 3: WISHING NOTE ✍️ ============ */
+const NOTE_TEXT =
+  "Naya saal shuru ho gaya hai, toh soch kuch meetha likh du... par jhooth kyu bolu. " +
+  "Saal bhar tune mera dimag khaya, 847 baar 'kuch nahi yaar' bola, har jagah 2 ghante late aayi, " +
+  "aur meri ek movie ke time pe 43 missed calls diye. World record hai ye. 🏆 " +
+  "Par ab sach — tu pagal hai, ziddi hai, drama queen hai, Kuttiya bhi hai... par meri best dost hai. " +
+  "2020 se jhel raha hu, 2027 me bhi jhelunga, full warranty ke saath. " +
+  "Bas thodi akal le lena is saal, baaki kuch mat badalna. Happy New Year meri pagal! ❤️";
+
+document.getElementById("rocketNext").addEventListener("click", () => {
+  if (stopSkyShow) { stopSkyShow(); stopSkyShow = null; }
+  levelSplash("LEVEL 3 ✍️ WISHING NOTE", () => {
+    showScreen("rocketScreen", "noteScreen");
+    setTimeout(typeNote, 700);
+  });
+});
+
+let noteTyped = false;
+function typeNote() {
+  const body = document.getElementById("noteBody");
+  let i = 0;
+  const tick = setInterval(() => {
+    if (noteTyped || i >= NOTE_TEXT.length) {
+      clearInterval(tick);
+      finishNote();
+      return;
+    }
+    body.textContent += NOTE_TEXT[i++];
+  }, reduceMotion ? 4 : 34);
+  document.getElementById("notePaper").addEventListener("click", () => (noteTyped = true), { once: true });
+}
+function finishNote() {
+  if (document.getElementById("noteSign").hidden === false) return;
+  document.getElementById("noteBody").textContent = NOTE_TEXT;
+  const sign = document.getElementById("noteSign");
+  sign.hidden = false;
+  gsap.fromTo(sign, { opacity: 0 }, { opacity: 1, duration: 0.6 });
+  document.getElementById("noteHint").textContent = "Ro mat. Kajal beh jayega. 😭";
+  const nxt = document.getElementById("noteNext");
+  nxt.hidden = false;
+  gsap.fromTo(nxt, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 });
+}
+
+/* ============ LEVEL 4: CHEERS 🥂 ============ */
+document.getElementById("noteNext").addEventListener("click", () => {
+  levelSplash("LEVEL 4 🥂 CHEERS WITH BESTIE", () => showScreen("noteScreen", "cheersScreen"));
+});
+
+document.getElementById("cheersBtn").addEventListener("click", function () {
+  this.disabled = true;
+  const L = document.getElementById("glassL"), R = document.getElementById("glassR");
+  gsap.to(L, { x: 34, rotation: 18, duration: 0.45, ease: "power2.in" });
+  gsap.to(R, { x: -34, rotation: -18, duration: 0.45, ease: "power2.in", onComplete: () => {
+    const ting = document.getElementById("ting");
+    ting.hidden = false;
+    gsap.fromTo(ting, { scale: 0.3, opacity: 0 }, { scale: 1.2, opacity: 1, duration: 0.35, ease: "back.out(2)" });
+    confettiAt(ting);
+    gsap.to([L, R], { x: 0, rotation: 0, duration: 0.6, delay: 0.3, ease: "elastic.out(1,.4)" });
+    document.getElementById("cheersLine").textContent = "TING hua matlab official ho gaya — 2027 pakka hamara hai 😌";
+    setTimeout(() => {
+      const done = document.getElementById("cheersDone");
+      done.hidden = false;
+      gsap.fromTo(done, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 });
+      this.style.display = "none";
+    }, 900);
+  }});
+});
+
+/* LEVEL 5: overlay band, hero/ticket pe */
+document.getElementById("nyEnter2").addEventListener("click", () => {
   nyIntro.classList.add("closed");
   document.body.classList.remove("intro-open");
-  gsap.to(nyIntro, { yPercent: -100, duration: 0.9, ease: "power3.inOut", onComplete: () => (nyIntro.style.display = "none") });
+  gsap.to(nyIntro, { yPercent: -100, duration: 0.9, ease: "power3.inOut", onComplete: () => {
+    nyIntro.style.display = "none";
+    levelSplash("LEVEL 5 🎫 TICKET & BOARDING");
+  }});
 });
 
 /* ---- hero depth parallax (lens / layered feel) ---- */
@@ -713,9 +1066,79 @@ wrongBtn.addEventListener("pointerover", flee);
 wrongBtn.addEventListener("touchstart", (e) => { e.preventDefault(); flee(); }, { passive: false });
 wrongBtn.addEventListener("click", flee);
 
-/* right answer → scratch card */
+/* ---- 10 sawal: 9 MCQ + Q10 bhagne wala button ---- */
+const QUIZ = [
+  { q: "Q1. Humari dosti kab shuru hui thi?",
+    opts: [["2020, best decision of my life 😌", true, ""], ["Yaad nahi 🤡", false, "Wah. 7 saal bhula di? Scratch card cancel karu? 😤"], ["Kal hi toh hui thi", false, "Kal? KAL?? Nikal yahan se 😂"]] },
+  { q: "Q2. '5 min mein aa rahi hu' ka asli matlab?",
+    opts: [["Sach me 5 minute", false, "Hasado mat. Tune aaj tak ghadi dekhi hi nahi 🕐😂"], ["Minimum 2 ghante 🐢", true, ""], ["Mai kabhi late nahi hoti 🤥", false, "Jhooth ka bhi ek level hota hai madam 💀"]] },
+  { q: "Q3. Mai tera call kyu nahi uthata?",
+    opts: [["Movie dekh raha hota hai 🍿", true, ""], ["Phone kharab rehta hai", false, "Phone theek hai, intention kharab hai 😂 Dusra try kar"], ["Usko meri kadar nahi", false, "Senti mat ho, picture chal rahi thi bas 🎬"]] },
+  { q: "Q4. Teri 2 ghante ki call ka summary kya hota hai?",
+    opts: [["Deep life discussion", false, "Deep? 'Usne story kyu dali' deep nahi hota 😭"], ["'Kuch nahi yaar, tu bata' 😂", true, ""], ["Important baatein", false, "Important = kis ne kya pehna tha? 🙄"]] },
+  { q: "Q5. 147 selfies me se post kitni hoti hai?",
+    opts: [["Saari, sab mast hoti hai", false, "Camera roll ki taraf se FIR aayi hai 📱🚔"], ["Sirf 1 😌", true, ""], ["Mai selfie leti hi nahi", false, "Phone ka front camera gawah hai, jhooth mat bol 🤳"]] },
+  { q: "Q6. Overthinking Nagar ki mayor kaun hai?",
+    opts: [["Mai hi hu... okay fine 😭", true, ""], ["Mai toh chill rehti hu", false, "Chill? Raat 3 baje 'wo aisa kyu bola' sochne wali chill? 😂"], ["Abhishek", false, "Mai? Mai toh so jata hu, tu sochti rehti hai 😴"]] },
+  { q: "Q7. Diya ko pyaar se kya bulate hai?",
+    opts: [["Princess 👑", false, "Princess?? Bhai ye galat site pe aa gayi 😂"], ["Kuttiya 🐾❤️", true, ""], ["Madam ji", false, "Itni izzat? Yahan nahi milti 💀"]] },
+  { q: "Q8. 2027 ka tera resolution kya hoga?",
+    opts: [["Gym join karke 4 din me chhodna 🏋️‍♀️", true, ""], ["Is baar pakka complete karungi", false, "2024 se yahi sun raha hu 😂 Sahi wala chun"], ["Resolution banati hi nahi", false, "12 banaye the pichhli baar. List mere paas hai 📜"]] },
+  { q: "Q9. Humari dosti ka asli secret kya hai?",
+    opts: [["Mai jhelta hu, tu drama karti hai 😌", true, ""], ["Dono samajhdar hai", false, "Dono?? Ek hi samajhdar hai yahan, aur wo mai hu 😂"], ["Pata nahi chal raha", false, "7 saal ho gaye, ab toh pata kar le 🫡"]] },
+];
+let quizIdx = 0;
+const quizCard = document.getElementById("quizCard");
+const quizQ = document.getElementById("quizQ");
+const quizOpts = document.getElementById("quizOpts");
+const quizProgress = document.getElementById("quizProgress");
+
+function renderQuiz() {
+  const item = QUIZ[quizIdx];
+  quizProgress.textContent = `Sawal ${quizIdx + 1}/10`;
+  quizQ.textContent = item.q;
+  quizOpts.innerHTML = "";
+  /* options shuffle — har baar alag order */
+  [...item.opts].sort(() => Math.random() - 0.5).forEach(([t, ok, taunt]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "quiz-btn quiz-opt";
+    b.textContent = t;
+    b.addEventListener("click", () => {
+      if (ok) {
+        quizTaunt.textContent = "Sahi jawab! 🎉";
+        confettiAt(b);
+        quizIdx++;
+        gsap.to(quizCard, { rotationY: 90, duration: 0.3, ease: "power2.in", onComplete: () => {
+          if (quizIdx < QUIZ.length) {
+            renderQuiz();
+            gsap.fromTo(quizCard, { rotationY: -90 }, { rotationY: 0, duration: 0.3, ease: "power2.out" });
+          } else {
+            /* Q10: bhagne wala button */
+            quizCard.hidden = true;
+            quizProgress.textContent = "Sawal 10/10 — aakhri!";
+            quizTaunt.textContent = "";
+            const arena = document.getElementById("quizArena");
+            arena.hidden = false;
+            gsap.fromTo(arena, { opacity: 0, y: 30, rotationY: -90 }, { opacity: 1, y: 0, rotationY: 0, duration: 0.45 });
+          }
+        }});
+      } else {
+        quizTaunt.textContent = taunt;
+        b.classList.add("wrong-shake");
+        gsap.fromTo(quizCard, { x: -10 }, { x: 0, duration: 0.4, ease: "elastic.out(1,.3)" });
+        setTimeout(() => b.classList.remove("wrong-shake"), 600);
+      }
+    });
+    quizOpts.appendChild(b);
+  });
+}
+renderQuiz();
+
+/* Q10 right answer → scratch card */
 document.getElementById("rightBtn").addEventListener("click", () => {
   document.getElementById("quizStep").hidden = true;
+  levelSplash("LEVEL 8 🪙 SCRATCH KAR");
   const step = document.getElementById("scratchStep");
   step.hidden = false;
   initScratch();
@@ -749,6 +1172,7 @@ function initScratch() {
     const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
     const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
     sx.globalCompositeOperation = "destination-out";
+    sx.fillStyle = "#000"; /* opaque, warna .85 alpha se pixel kabhi 0 nahi hota */
     sx.beginPath();
     sx.arc(x, y, 26, 0, Math.PI * 2);
     sx.fill();
@@ -757,13 +1181,13 @@ function initScratch() {
     if (done) return;
     const d = sx.getImageData(0, 0, c.width, c.height).data;
     let clear = 0;
-    for (let i = 3; i < d.length; i += 64) if (d[i] === 0) clear++;
+    for (let i = 3; i < d.length; i += 64) if (d[i] < 40) clear++;
     if (clear / (d.length / 64) > 0.45) {
       done = true;
       c.style.transition = "opacity .8s";
       c.style.opacity = "0";
       document.getElementById("scratchHint").textContent = "Dekha? Itni mehnat pehli baar ki hogi tune 😂";
-      setTimeout(unlockArrival, 900);
+      setTimeout(startPatakha, 900);
     }
   };
   c.addEventListener("pointerdown", (e) => { scratching = true; scratch(e); });
@@ -773,12 +1197,53 @@ function initScratch() {
   c.addEventListener("touchend", () => { scratching = false; checkDone(); });
 }
 
+/* ============ LEVEL 9: PATAKHA PHODO 🧨 ============ */
+function startPatakha() {
+  document.getElementById("scratchStep").hidden = true;
+  levelSplash("LEVEL 9 🧨 PATAKHA PHODO");
+  const step = document.getElementById("patakhaStep");
+  step.hidden = false;
+  step.scrollIntoView({ behavior: "smooth", block: "center" });
+  const arena = document.getElementById("patakhaArena");
+  const countEl = document.getElementById("patakhaCount");
+  let popped = 0, moveTimer = null;
+  const cracker = document.createElement("button");
+  cracker.type = "button";
+  cracker.className = "cracker";
+  cracker.textContent = "🧨";
+  arena.appendChild(cracker);
+  const place = () => {
+    cracker.style.left = 5 + Math.random() * 80 + "%";
+    cracker.style.top = 5 + Math.random() * 75 + "%";
+    gsap.fromTo(cracker, { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2)" });
+  };
+  const schedule = () => {
+    clearTimeout(moveTimer);
+    moveTimer = setTimeout(() => { place(); schedule(); }, 1400); // bhagta hai!
+  };
+  cracker.addEventListener("click", () => {
+    popped++;
+    countEl.textContent = `Phode: ${popped}/8`;
+    confettiAt(cracker);
+    if (popped >= 8) {
+      clearTimeout(moveTimer);
+      cracker.remove();
+      countEl.textContent = "Saare phod diye! 🔥 Reels waali speed kaam aa gayi 😂";
+      setTimeout(unlockArrival, 800);
+    } else {
+      place(); schedule();
+    }
+  });
+  place(); schedule();
+}
+
 /* unlock the final section */
 function unlockArrival() {
-  document.getElementById("scratchStep").hidden = true;
+  document.getElementById("patakhaStep").hidden = true;
   document.getElementById("taskDone").hidden = false;
 }
 document.getElementById("goArrival").addEventListener("click", () => {
+  levelSplash("LEVEL 10 ❤️ PLATFORM 2027");
   arrival.classList.remove("locked");
   arrival.scrollIntoView({ behavior: "smooth" });
   setTimeout(() => {

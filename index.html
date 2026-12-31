@@ -7,7 +7,7 @@
 <meta name="description" content="Ek train journey 2025 se 2026 tak — Diya ke liye, pyaar aur bezzati ke saath." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@500;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="intro-open">
@@ -15,9 +15,11 @@
 <!-- ============ NEW YEAR WISH INTRO (reel style) ============ -->
 <div class="ny-intro" id="nyIntro">
   <canvas id="nyFireworks"></canvas>
+  <canvas id="skyShow" class="sky-show" hidden></canvas>
   <div class="lanterns"></div>
   <div class="ny-stage">
     <div class="ny-ask-wrap" id="nyAskWrap">
+      <p class="lvl-tag">LEVEL 1 · THE MIDNIGHT 🎆</p>
       <p class="ny-date">31 December 2026 · 11:59 PM</p>
       <h1 class="ny-ask">Diya,<br/>taiyaar hai? 🎆</h1>
       <p class="ny-sub">Ek minute mein saal badal jayega. Teri aadatein nahi badlengi, par saal badal jayega.</p>
@@ -29,7 +31,59 @@
       <p class="ny-year">2027</p>
       <p class="ny-name">Diya urf Kuttiya ji ❤️</p>
       <p class="ny-line">Naya saal mubarak pagli! Ab tere liye ek poori train journey ready hai —<br/>har station pe teri bezzati, ekdum VIP treatment 😌</p>
-      <button class="boom-btn" id="nyEnter">🚂 Journey shuru kar</button>
+      <button class="boom-btn" id="nyEnter">🚀 LEVEL 2: Rocket jalane chal</button>
+    </div>
+
+    <!-- LEVEL 2 : ROCKET NIGHT SHOW -->
+    <div class="ny-screen" id="rocketScreen" hidden>
+      <p class="lvl-tag">LEVEL 2 · ROCKET NIGHT SHOW 🚀</p>
+      <h2 class="ny-ask2">Ab asli patakha jalega 🔥</h2>
+      <p class="ny-sub" id="rocketHint">Poore <b>10 rocket</b> laga ke rakhe hai — har ek <b>tujhe khud</b> jalana padega 😤 Shuru bade wale se 👇</p>
+      <div class="launch-pad" id="launchPad">
+        <div class="rocket" id="rocket">
+          <div class="rocket-head"></div>
+          <div class="rocket-body"><span>DIYA KUTTIYA SPL ❤</span></div>
+          <div class="rocket-fins"></div>
+          <div class="rocket-flame" id="rocketFlame" hidden></div>
+        </div>
+        <div class="mini-rockets" id="miniRockets"></div>
+        <div class="bottle" aria-hidden="true">🍾</div>
+        <div class="fuse-spark" id="fuseSpark" hidden></div>
+        <div class="pad-ground"></div>
+      </div>
+      <p class="rocket-count" id="rocketCount" hidden></p>
+      <button class="boom-btn" id="lightRocket">🔥 Aag laga isko</button>
+      <button class="boom-btn" id="rocketNext" hidden>📝 LEVEL 3: Chitthi padhne chal</button>
+    </div>
+
+    <!-- LEVEL 3 : WISHING NOTE (writing mode) -->
+    <div class="ny-screen" id="noteScreen" hidden>
+      <p class="lvl-tag">LEVEL 3 · WISHING NOTE ✍️</p>
+      <div class="note-paper" id="notePaper">
+        <p class="note-to">Pyaari (thodi si) Diya,</p>
+        <p class="note-body" id="noteBody"></p>
+        <p class="note-sign" id="noteSign" hidden>— tera Abhishek 😎<br/>1 Jan 2027, 12:00 AM</p>
+      </div>
+      <p class="note-hint" id="noteHint">likh raha hu… (jaldi hai toh chitthi pe tap kar)</p>
+      <button class="boom-btn" id="noteNext" hidden>🥂 LEVEL 4: Cheers karne chal</button>
+    </div>
+
+    <!-- LEVEL 4 : CHEERS -->
+    <div class="ny-screen" id="cheersScreen" hidden>
+      <p class="lvl-tag">LEVEL 4 · CHEERS WITH BESTIE 🍷</p>
+      <h2 class="ny-ask2">Ek toast toh banta hai</h2>
+      <p class="ny-sub" id="cheersLine">Tera glass right wala hai — juice ka. Wine meri. Umar dekh apni 😌</p>
+      <div class="glasses" id="glasses">
+        <div class="glass glass-l" id="glassL">🍷</div>
+        <div class="ting" id="ting" hidden>TING! 🔔</div>
+        <div class="glass glass-r" id="glassR">🥤</div>
+      </div>
+      <button class="boom-btn" id="cheersBtn">🥂 Cheers kar</button>
+      <div class="cheers-done" id="cheersDone" hidden>
+        <p class="ny-line">“2027 me bhi aise hi ladenge, milenge, aur mai tujhe aise hi jhelunga.
+        Tere jaisi dost sabko mile… matlab sabki himmat nahi hogi, par chalo. Cheers, pagli! ❤️”</p>
+        <button class="boom-btn" id="nyEnter2">🚂 LEVEL 5: Ticket book karne chal</button>
+      </div>
     </div>
   </div>
 </div>
@@ -170,13 +224,19 @@
     <div class="stars stars-b"></div>
   </div>
   <div class="task-inner">
-    <p class="task-kicker">⚠ Signal red hai · Ticket checking</p>
+    <p class="lvl-tag">LEVEL 7 · FINAL TEST 🧠</p>
+    <p class="task-kicker">⚠ Signal red hai · 10 sawal, phir gate khulega</p>
     <h2 class="task-title">Aage jaane ke liye<br/>pehle ye pass kar 😏</h2>
 
     <!-- step 1: the impossible question -->
     <div class="quiz" id="quizStep">
-      <p class="quiz-q">Q. Tera sabse acha, sabse funny, sabse handsome dost kaun hai?</p>
-      <div class="quiz-arena" id="quizArena">
+      <p class="quiz-progress" id="quizProgress">Sawal 1/10</p>
+      <div class="quiz-card3d" id="quizCard">
+        <p class="quiz-q" id="quizQ"></p>
+        <div class="quiz-opts" id="quizOpts"></div>
+      </div>
+      <div class="quiz-arena" id="quizArena" hidden>
+        <p class="quiz-q">Q10. Tera sabse acha, sabse funny, sabse handsome dost kaun hai?</p>
         <button class="quiz-btn quiz-right" id="rightBtn">Abhishek 😎</button>
         <button class="quiz-btn quiz-wrong" id="wrongBtn" type="button">Koi aur 🙄</button>
       </div>
@@ -185,6 +245,7 @@
 
     <!-- step 2: scratch card (hidden until step 1 done) -->
     <div class="scratch-wrap" id="scratchStep" hidden>
+      <p class="lvl-tag">LEVEL 8 · SCRATCH CARD 🪙</p>
       <p class="quiz-q">Sahi jawab! 🎉 Ab ye scratch kar — nakhoon toh bade hain hi tere 💅</p>
       <div class="scratch-card">
         <img src="images/diya-21.jpg" alt="Surprise" class="scratch-under" />
@@ -192,6 +253,14 @@
         <canvas id="scratchCanvas"></canvas>
       </div>
       <p class="scratch-hint" id="scratchHint">👆 Ungli / mouse ghuma ke scratch kar</p>
+    </div>
+
+    <!-- LEVEL 9: patakha phodo -->
+    <div class="patakha-wrap" id="patakhaStep" hidden>
+      <p class="lvl-tag">LEVEL 9 · PATAKHA PHODO 🧨</p>
+      <p class="quiz-q">8 patakhe bhag rahe hai — sabko phod! Jitni phurti reels scroll karne me hai, wahi yahan dikha 😈</p>
+      <p class="quiz-progress" id="patakhaCount">Phode: 0/8</p>
+      <div class="patakha-arena" id="patakhaArena"></div>
     </div>
 
     <!-- unlocked -->
