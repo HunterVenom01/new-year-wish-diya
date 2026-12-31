@@ -342,6 +342,11 @@ const SFX = {
   beep(f) { if (!audioEnsure()) return; note(f || 660, audioCtx.currentTime, 0.16, "sine", 0.2, sfxG); },
   tick() { if (!audioEnsure()) return; noiseHit(audioCtx.currentTime, 0.025, 0.05, 4000, 2500, "highpass"); },
   scratch() { if (!audioEnsure()) return; noiseHit(audioCtx.currentTime, 0.06, 0.1, 2600, 1400, "bandpass"); },
+  level() { if (!audioEnsure()) return; const t = audioCtx.currentTime;
+    [60, 64, 67, 72].forEach((m, i) => note(midiHz(m), t + i * 0.07, 0.3, "triangle", 0.12, sfxG));
+    noiseHit(t, 0.5, 0.08, 500, 3400, "bandpass"); },
+  chime() { if (!audioEnsure()) return; const t = audioCtx.currentTime;
+    note(1046, t, 0.7, "sine", 0.12, sfxG); note(1568, t + 0.1, 0.9, "sine", 0.09, sfxG); },
 };
 /* pour — jab tak button dabaya hai, dhaar girti rahe */
 let pourSrc = null;
@@ -378,6 +383,7 @@ function horn() {
 /* ---- background music: har phase/station ka alag mood ---- */
 const THEMES = {
   midnight: { root: 57, scale: [0, 2, 4, 7, 9], bpm: 84, wave: "sine", pad: true },
+  wish:     { root: 57, scale: [0, 2, 4, 5, 7, 9, 11, 12], bpm: 100, wave: "triangle", pad: true },
   rocket:   { root: 50, scale: [0, 3, 5, 7, 10], bpm: 110, wave: "triangle" },
   note:     { root: 60, scale: [0, 2, 4, 7, 9], bpm: 70, wave: "sine", pad: true },
   cheers:   { root: 55, scale: [0, 4, 7, 9, 12], bpm: 118, wave: "triangle" },
@@ -526,6 +532,7 @@ function revealCard(st, card, i) {
       <button class="depart-btn" type="button">${last ? "Aakhri gate pe chal 😏 →" : "Aage chalo 🚂"}</button>
     </div>`;
   cardModal.hidden = false;
+  SFX.chime();
   gsap.fromTo(cardModalInner, { scale: 0.7, y: 50, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.55, ease: "back.out(1.5)" });
   cardModalInner.querySelector(".depart-btn").addEventListener("click", () => {
     gsap.to(cardModalInner, { scale: 0.8, opacity: 0, duration: 0.3, onComplete: () => (cardModal.hidden = true) });
@@ -820,6 +827,11 @@ document.getElementById("nyGo").addEventListener("click", () => {
 
 function nyWishReveal() {
   nyWishOn = true;
+  switchTheme("wish");
+  SFX.boom(); SFX.crackle(12);
+  setTimeout(() => SFX.yay(), 450);
+  setTimeout(() => { SFX.boom(); SFX.crackle(8); }, 900);
+  setTimeout(() => SFX.boom(), 1700);
   const wish = document.getElementById("nyWish");
   wish.hidden = false;
   gsap.fromTo(".ny-happy", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" });
@@ -835,11 +847,13 @@ function nyWishReveal() {
 setInterval(() => {
   if (nyWishOn && !reduceMotion && !nyIntro.classList.contains("closed") && nyFw.count() < 350) {
     nyFw.burst(nyFw.el.width * Math.random(), nyFw.el.height * (0.1 + Math.random() * 0.4), 45);
+    if (Math.random() < 0.4) SFX.crackle(3);
   }
 }, 1500);
 
 /* ---- level splash: har phase ek game level ---- */
 function levelSplash(text, cb) {
+  SFX.level();
   const d = document.createElement("div");
   d.className = "level-splash";
   d.innerHTML = `<span>${text}</span>`;
@@ -1609,7 +1623,10 @@ document.getElementById("goArrival").addEventListener("click", () => {
   arrival.scrollIntoView({ behavior: "smooth" });
   setTimeout(() => {
     for (let i = 0; i < 6; i++) {
-      setTimeout(() => burst(canvas.width * Math.random(), canvas.height * (0.1 + Math.random() * 0.5), 70), i * 200);
+      setTimeout(() => {
+        burst(canvas.width * Math.random(), canvas.height * (0.1 + Math.random() * 0.5), 70);
+        if (i % 2 === 0) { SFX.boom(); SFX.crackle(5); }
+      }, i * 200);
     }
   }, 800);
 });
