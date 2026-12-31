@@ -29,8 +29,8 @@ const WISHES = [
   {
     name: "DRAMA QUEEN CHOWK",
     emoji: "👑🎭",
-    img: "images/diya-04.jpg",
-    imgCap: "Dupatta udate hue — full Karan Johar mode 🎬",
+    img: "images/poster-cartoon.png",
+    imgCap: "Station ki deewar pe ye laga mila 😂📌",
     text: "Netflix waale tujhse script likhwa lein toh 3 seasons nikal jayein — sirf teri ek Monday ki kahani se 🍿😂 Emmy award loading…",
   },
   {
@@ -72,6 +72,7 @@ const WISHES = [
 
 /* "Kaand album" — baaki photos, har ek pe ek taana 📂 */
 const ALBUM = [
+  { img: "images/diya-04.jpg", cap: "Dupatta udate hue — full Karan Johar mode 🎬" },
   { img: "images/diya-02.jpg", cap: "Peeche mud ke dekha, aage nikal gayi akal 🚶‍♀️💨" },
   { img: "images/diya-05.jpg", cap: "Khud ke jokes pe khud hasna — talent hai 🤌😂" },
   { img: "images/diya-06.jpg", cap: "Photo blur nahi hai, camera ne focus karne se mana kar diya 📷🙅" },
@@ -87,20 +88,66 @@ const ALBUM = [
 
 /* ============================================================ */
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
-const STATION_GAP_VW = 110; // distance between stations, in vw
-const world = document.getElementById("world");
 const journey = document.getElementById("journey");
 const hint = document.getElementById("journeyHint");
-const vw = () => window.innerWidth / 100;
+const map = document.getElementById("map");
 
-/* ---- build stations into the world ---- */
+/* ---- the winding night map 🗺️ ---- */
+const MAP_W = 3000, MAP_H = 2400;
+const RAIL_D = "M 140 620 C 480 410, 880 400, 1180 590 C 1480 780, 1560 1020, 1300 1180 C 1040 1340, 640 1280, 540 1520 C 440 1760, 700 1940, 1040 1910 C 1380 1880, 1520 1640, 1860 1560 C 2200 1480, 2520 1560, 2640 1800 C 2700 1920, 2780 2080, 2900 2200";
+const TREES = [[320,350],[700,180],[1420,300],[1750,360],[980,860],[300,1100],[760,1640],[180,1960],[1320,1480],[1700,1940],[2100,1240],[2440,1300],[2820,1720],[2250,2010],[1600,1180],[2700,1380],[2500,600],[1200,2200]];
+const HOUSES = [[480,840],[2320,1040],[1420,2150]];
+document.getElementById("mapSvg").innerHTML = `
+  <rect width="${MAP_W}" height="${MAP_H}" fill="#151040"/>
+  <ellipse cx="900" cy="480" rx="420" ry="180" fill="#1b1548"/>
+  <ellipse cx="2200" cy="1760" rx="520" ry="220" fill="#1b1548"/>
+  <ellipse cx="500" cy="1760" rx="350" ry="160" fill="#191344"/>
+  <ellipse cx="1950" cy="840" rx="250" ry="130" fill="#27408f" opacity=".85"/>
+  <ellipse cx="2010" cy="810" rx="60" ry="18" fill="#ffd98e" opacity=".35"/>
+  ${HOUSES.map(([x, y]) => `
+    <g transform="translate(${x},${y})">
+      <rect x="-70" y="-60" width="140" height="95" rx="10" fill="#3b2b63"/>
+      <polygon points="-85,-55 0,-125 85,-55" fill="#ff6b8a"/>
+      <rect x="-45" y="-35" width="34" height="30" rx="4" fill="#ffd98e"/>
+      <rect x="14" y="-35" width="34" height="30" rx="4" fill="#ffd98e"/>
+      <rect x="-14" y="0" width="28" height="35" rx="4" fill="#241a3f"/>
+    </g>`).join("")}
+  ${TREES.map(([x, y]) => `
+    <g transform="translate(${x},${y})">
+      <rect x="-6" y="44" width="12" height="22" rx="4" fill="#4a3a2e"/>
+      <polygon points="0,-58 -36,10 36,10" fill="#234d41"/>
+      <polygon points="0,-24 -42,48 42,48" fill="#1d4238"/>
+    </g>`).join("")}
+  <path d="${RAIL_D}" fill="none" stroke="#241c4a" stroke-width="58" stroke-linecap="round"/>
+  <path id="railPath" d="${RAIL_D}" fill="none" stroke="#0f0c2c" stroke-width="44" stroke-linecap="round"/>
+  <path d="${RAIL_D}" fill="none" stroke="#fff4e6" stroke-width="4" stroke-dasharray="20 32" opacity=".7"/>`;
+
+const railEl = document.getElementById("railPath");
+const RAIL_LEN = railEl.getTotalLength();
+const pointAt = (p) => railEl.getPointAtLength(RAIL_LEN * p);
+const P_BOARD = 0.05;
+const PROGS = WISHES.map((_, i) => 0.13 + (i * (0.97 - 0.13)) / (WISHES.length - 1));
+
+/* ghar ka platform (boarding point) */
+const home = document.createElement("div");
+home.className = "station home-station";
+home.innerHTML = `<div class="station-sign">GHAR KA PLATFORM · PF-1</div><div class="station-lamp"></div><div class="station-pole"></div>`;
+map.appendChild(home);
+{
+  const pt = pointAt(P_BOARD);
+  home.style.left = pt.x + "px";
+  home.style.top = pt.y - 14 + "px";
+}
+
+/* ---- build stations on the map ---- */
 WISHES.forEach((w, i) => {
-  const x = (i + 1.1) * STATION_GAP_VW;
   const el = document.createElement("div");
   el.className = "station";
-  el.style.left = x + "vw";
+  const pt = pointAt(PROGS[i]);
+  el.style.left = pt.x + "px";
+  el.style.top = pt.y - 14 + "px";
   el.innerHTML = `
     <div class="station-card">
       <div class="station-photo">
@@ -118,7 +165,7 @@ WISHES.forEach((w, i) => {
     <div class="station-sign">${w.name}</div>
     <div class="station-lamp"></div>
     <div class="station-pole"></div>`;
-  world.appendChild(el);
+  map.appendChild(el);
 });
 
 /* build the kaand-album wall in the arrival section */
@@ -144,20 +191,37 @@ document.querySelectorAll(".lanterns").forEach((wrap) => {
   }
 });
 
-const worldWidthVw = (WISHES.length + 2) * STATION_GAP_VW;
-world.style.width = worldWidthVw + "vw";
-journey.style.height = "100svh"; // auto-journey: no scroll track needed
-
 /* ============================================================
-   AUTO JOURNEY — Hunter Superfast Exp drives itself:
-   horn bajata hai, dhuan chhodta hai, station pe rukta hai,
-   har station pe ek gift surprise. Game on. 🎮
+   AUTO JOURNEY — Hunter Superfast Exp map pe khud chalti hai:
+   ticket book → train aayegi → passenger chadhegi → countdown
+   → winding path pe safar, har station pe gift. 🎮
    ============================================================ */
 const train = document.getElementById("train");
+const trainFlip = train.querySelector(".train-flip");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const stations = [...document.querySelectorAll(".station")];
-const hillsFar = document.querySelector(".hills-far");
-const hillsNear = document.querySelector(".hills-near");
+const stations = [...document.querySelectorAll(".station:not(.home-station)")];
+const viewportEl = document.querySelector(".journey .viewport");
+
+/* camera follows the train across the map */
+const CAM_S = window.innerWidth < 700 ? 0.72 : 1;
+const camBias = { y: 0 }; // station pe rukne par thoda upar dekho (card ke liye)
+function camTick() {
+  const tx = gsap.getProperty(train, "x"), ty = gsap.getProperty(train, "y") - camBias.y;
+  const vpw = viewportEl.clientWidth, vph = viewportEl.clientHeight;
+  let mx = vpw / 2 - tx * CAM_S, my = vph / 2 - ty * CAM_S;
+  mx = Math.min(0, Math.max(vpw - MAP_W * CAM_S, mx));
+  my = Math.min(0, Math.max(vph - MAP_H * CAM_S, my));
+  map.style.transform = `translate(${mx}px, ${my}px) scale(${CAM_S})`;
+  let r = gsap.getProperty(train, "rotation") % 360;
+  if (r < 0) r += 360;
+  trainFlip.style.transform = r > 90 && r < 270 ? "scaleY(-1)" : "";
+}
+const RAIL = (a, b) => ({
+  path: "#railPath", align: "#railPath", alignOrigin: [0.5, 0.62],
+  autoRotate: true, start: a, end: b,
+});
+/* park the train at the start of the line */
+gsap.to(train, { motionPath: RAIL(0, 0.004), duration: 0.01, onUpdate: camTick });
 
 /* route map strip */
 const routeLine = document.getElementById("routeLine");
@@ -220,26 +284,21 @@ setInterval(() => {
 /* drive logic — station to station, gift to gift */
 let currentStop = -1;
 let journeyStarted = false;
-
-function stationTargetX(i) {
-  const stationX = (i + 1.1) * STATION_GAP_VW * vw();
-  const trainRect = train.getBoundingClientRect();
-  const trainFront = trainRect.right + Math.min(60, window.innerWidth * 0.05);
-  return -(stationX - trainFront);
-}
+let ticketBooked = false;
 
 function driveTo(i) {
-  const dur = reduceMotion ? 0.8 : i === 0 ? 5 : 4;
+  const from = i === 0 ? P_BOARD : PROGS[i - 1];
+  const dur = reduceMotion ? 0.8 : 3 + (PROGS[i] - from) * 35; // natural, map-paced
   horn();
   train.classList.add("moving");
+  gsap.to(camBias, { y: 0, duration: 0.8, onUpdate: camTick });
   hint.textContent = `Hunter Superfast Exp 🚂 ${WISHES[i].name} ki taraf…`;
   routeTrain.style.transitionDuration = dur + "s";
   routeTrain.style.left = (i / (WISHES.length - 1)) * 100 + "%";
-  const x = stationTargetX(i);
-  gsap.to(hillsFar, { x: x * 0.25, duration: dur, ease: "power2.inOut" });
-  gsap.to(hillsNear, { x: x * 0.5, duration: dur, ease: "power2.inOut" });
-  gsap.to(world, {
-    x, duration: dur, ease: "power2.inOut",
+  gsap.to(train, {
+    motionPath: RAIL(from, PROGS[i]),
+    duration: dur, ease: "power2.inOut",
+    onUpdate: camTick,
     onComplete: () => {
       train.classList.remove("moving");
       currentStop = i;
@@ -250,6 +309,7 @@ function driveTo(i) {
       const gift = stations[i].querySelector(".gift");
       gsap.fromTo(gift, { scale: 0, y: 30 }, { scale: 1, y: 0, duration: 0.6, ease: "back.out(2)" });
       gift.classList.add("ready");
+      gsap.to(camBias, { y: 185, duration: 0.9, ease: "power2.out", onUpdate: camTick });
     },
   });
 }
@@ -370,15 +430,96 @@ document.getElementById("journeyNext").addEventListener("click", () => {
   document.getElementById("task").scrollIntoView({ behavior: "smooth" });
 });
 
-/* start the journey when it scrolls into view */
+/* ============================================================
+   BOARDING FLOW: ticket book → train aati hai → passenger
+   chadhti hai → countdown → departure 🚩
+   ============================================================ */
+const bookBtn = document.getElementById("bookBtn");
+const boardBtn = document.getElementById("boardBtn");
+const passenger = document.getElementById("passenger");
+
+bookBtn.addEventListener("click", () => {
+  if (ticketBooked) { journey.scrollIntoView({ behavior: "smooth" }); return; }
+  ticketBooked = true;
+  const stamp = document.getElementById("stamp");
+  stamp.hidden = false;
+  gsap.fromTo(stamp, { scale: 3, opacity: 0, rotation: -30 }, { scale: 1, opacity: 1, rotation: -12, duration: 0.45, ease: "power3.in" });
+  confettiAt(bookBtn);
+  bookBtn.textContent = "✅ Ticket confirm — chal platform pe!";
+  hint.textContent = "Ticket ho gaya — ab chadh ja! 👇";
+  setTimeout(() => journey.scrollIntoView({ behavior: "smooth" }), 900);
+});
+
+boardBtn.addEventListener("click", () => {
+  if (journeyStarted) return;
+  journeyStarted = true;
+  ticketBooked = true;
+  boardBtn.classList.add("gone");
+  trainArrives();
+});
+
+function trainArrives() {
+  hint.textContent = "Hunter Superfast Exp platform pe aa rahi hai… 🚂";
+  horn();
+  train.classList.add("moving");
+  gsap.to(train, {
+    motionPath: RAIL(0.004, P_BOARD),
+    duration: reduceMotion ? 0.8 : 4, ease: "power2.inOut",
+    onUpdate: camTick,
+    onComplete: () => {
+      train.classList.remove("moving");
+      boardPassenger();
+    },
+  });
+}
+
+function boardPassenger() {
+  hint.textContent = "Madam aa gayi — bina makeup ke, record hai! 🧳😂";
+  const pt = pointAt(P_BOARD);
+  passenger.hidden = false;
+  gsap.set(passenger, { x: pt.x - 170, y: pt.y - 110, opacity: 1 });
+  gsap.to(passenger, {
+    x: pt.x - 30, duration: reduceMotion ? 0.5 : 2.2, ease: "power1.inOut",
+    onComplete: () => {
+      gsap.to(passenger, {
+        opacity: 0, y: pt.y - 140, duration: 0.5,
+        onComplete: () => { passenger.hidden = true; runCountdown(); },
+      });
+    },
+  });
+}
+
+function runCountdown() {
+  const cd = document.getElementById("countdown");
+  const num = document.getElementById("countNum");
+  cd.hidden = false;
+  hint.textContent = "Departure hone wali hai… 🚩";
+  let n = 3;
+  const step = () => {
+    if (n === 0) {
+      num.textContent = "Chal padi! 🎉";
+      gsap.fromTo(num, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(2)" });
+      setTimeout(() => { cd.hidden = true; driveTo(0); }, 900);
+      return;
+    }
+    num.textContent = n;
+    gsap.fromTo(num, { scale: 2.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2)" });
+    n--;
+    setTimeout(step, 1000);
+  };
+  step();
+}
+
+/* journey me aate hi yaad dilao */
 ScrollTrigger.create({
   trigger: journey,
-  start: "top 55%",
+  start: "top 60%",
   once: true,
   onEnter: () => {
-    if (journeyStarted) return;
-    journeyStarted = true;
-    setTimeout(() => driveTo(0), 600);
+    if (!journeyStarted) {
+      hint.textContent = ticketBooked ? "Chadh ja madam! 👇 Button daba" : "Pehle ticket book kar! 🎫";
+      gsap.fromTo(boardBtn, { scale: 0.9 }, { scale: 1.05, duration: 0.5, repeat: 3, yoyo: true });
+    }
   },
 });
 

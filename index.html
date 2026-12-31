@@ -48,16 +48,19 @@
         <p class="t-depart">Departs: 31 Dec, 11:59 PM</p>
       </div>
       <div class="ticket-punch"></div>
+      <div class="stamp" id="stamp" hidden>CONFIRMED ✔<br/>W/S · HAPPY JOURNEY</div>
     </div>
   </div>
 
+  <button class="boom-btn book-btn" id="bookBtn">🎫 Ticket book kar</button>
+
   <div class="scroll-cue">
     <span class="cue-arrow"></span>
-    <p>Scroll kar — train nikal rahi hai</p>
+    <p>Ticket book kar — Hunter Superfast platform pe lag chuki hai</p>
   </div>
 </header>
 
-<!-- ============ THE JOURNEY ============ -->
+<!-- ============ THE JOURNEY : MAP ============ -->
 <section class="journey" id="journey">
   <div class="viewport">
     <div class="sky">
@@ -65,29 +68,20 @@
       <div class="stars stars-b"></div>
     </div>
 
-    <!-- parallax scenery layers -->
-    <div class="layer hills-far" data-speed="0.25"></div>
-    <div class="layer hills-near" data-speed="0.5"></div>
+    <!-- the big winding map; camera follows the train -->
+    <div class="map" id="map">
+      <svg id="mapSvg" viewBox="0 0 3000 2100" width="3000" height="2100" aria-hidden="true"></svg>
+      <!-- stations are injected here by script.js -->
 
-    <!-- the moving world: stations + track -->
-    <div class="world" id="world">
-      <!-- stations are injected by script.js from the WISHES config -->
-      <div class="track"></div>
-    </div>
+      <div class="passenger" id="passenger" hidden>
+        <img src="images/diya-03.jpg" alt="Diya" />
+        <span class="passenger-bag">👜</span>
+      </div>
 
-    <!-- route map strip -->
-    <div class="route-map" aria-hidden="true">
-      <div class="route-line" id="routeLine"><span class="route-train" id="routeTrain">🚂</span></div>
-      <div class="route-names" id="routeNames"></div>
-    </div>
-
-    <button class="sound-btn" id="soundBtn" type="button">🔇 Horn: OFF</button>
-    <button class="journey-next" id="journeyNext" type="button">Aakhri gate pe ek task hai 😏 →</button>
-
-    <!-- the train (stays put, world moves) -->
-    <div class="train" id="train" aria-hidden="true">
-      <div class="train-name">HUNTER SUPERFAST EXP · 2026 UP</div>
-      <svg viewBox="0 0 560 160" class="train-svg">
+      <div class="train" id="train" aria-hidden="true">
+        <div class="train-name">HUNTER SUPERFAST EXP · 2026 UP</div>
+        <div class="train-flip">
+        <svg viewBox="0 0 560 160" class="train-svg">
         <!-- coach 2 -->
         <g class="coach">
           <rect x="10" y="40" width="150" height="80" rx="12" fill="#3B2B63"/>
@@ -122,10 +116,24 @@
           <circle cx="536" cy="88" r="9" fill="#FFF4E6" opacity="0.95"/>
         </g>
       </svg>
-      <div class="smoke"><span></span><span></span><span></span></div>
+        </div>
+        <div class="smoke"></div>
+      </div>
     </div>
 
-    <p class="journey-hint" id="journeyHint">Station aa raha hai…</p>
+    <!-- route map strip -->
+    <div class="route-map" aria-hidden="true">
+      <div class="route-line" id="routeLine"><span class="route-train" id="routeTrain">🚂</span></div>
+      <div class="route-names" id="routeNames"></div>
+    </div>
+
+    <button class="sound-btn" id="soundBtn" type="button">🔇 Horn: OFF</button>
+    <button class="journey-next" id="journeyNext" type="button">Aakhri gate pe ek task hai 😏 →</button>
+    <button class="boom-btn board-btn" id="boardBtn" type="button">🎫 Ticket dikha ke chadh ja</button>
+
+    <div class="countdown" id="countdown" hidden><span id="countNum">3</span></div>
+
+    <p class="journey-hint" id="journeyHint">Pehle ticket book kar! 🎫</p>
   </div>
 </section>
 
@@ -186,6 +194,11 @@
       <figcaption>Aarti ki thali ki Diya 🪔 (jalti bahut hai)</figcaption>
     </figure>
 
+    <figure class="wanted-frame">
+      <img src="images/poster-real.png" alt="Diya ka WANTED poster" loading="lazy"/>
+      <figcaption>Station ke notice board se utara gaya — asli hai 😂📌</figcaption>
+    </figure>
+
     <div class="evidence">
       <p class="evidence-title">Kaand Album 2019–2025 — court mein pesh kiya jayega 📂⚖️</p>
       <div class="evidence-strip" id="albumWall"></div>
@@ -210,6 +223,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/MotionPathPlugin.min.js"></script>
 <script src="js/script.js"></script>
 </body>
 </html>
