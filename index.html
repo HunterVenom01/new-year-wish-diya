@@ -72,13 +72,31 @@
     <div class="ny-screen" id="cheersScreen" hidden>
       <p class="lvl-tag">LEVEL 4 · CHEERS WITH BESTIE 🍷</p>
       <h2 class="ny-ask2">Ek toast toh banta hai</h2>
-      <p class="ny-sub" id="cheersLine">Tera glass right wala hai — juice ka. Wine meri. Umar dekh apni 😌</p>
-      <div class="glasses" id="glasses">
-        <div class="glass glass-l" id="glassL">🍷</div>
+      <p class="ny-sub" id="cheersLine">Pehle apna glass bhar — juice ka. Wine meri. Umar dekh apni 😌</p>
+      <div class="bar-counter" id="glasses">
+        <div class="cglass" id="glassL">
+          <div class="cg-liquid wine"></div>
+          <span class="cg-label">Meri 🍷</span>
+        </div>
         <div class="ting" id="ting" hidden>TING! 🔔</div>
-        <div class="glass glass-r" id="glassR">🥤</div>
+        <div class="pour-bottle" id="pourBottle" hidden>🧃</div>
+        <div class="cglass" id="glassR">
+          <div class="cg-liquid juice" id="juiceLvl"></div>
+          <span class="cg-fill" id="fillPct">0%</span>
+          <span class="cg-label">Tera 🧃</span>
+        </div>
       </div>
-      <button class="boom-btn" id="cheersBtn">🥂 Cheers kar</button>
+      <button class="boom-btn" id="pourBtn">🫗 DABA KE RAKH — glass bharega</button>
+      <div class="toast-pick" id="toastPick" hidden>
+        <p class="toast-q">Ab bol — kis cheez ke naam ka toast? 🤔</p>
+        <button class="toast-opt">🥂 2027 ke naam</button>
+        <button class="toast-opt">❤️ Apni dosti ke naam</button>
+        <button class="toast-opt">😤 Meri bezzati band hone ke naam</button>
+      </div>
+      <div class="power-wrap" id="powerWrap" hidden>
+        <div class="power-bar" id="powerBar"></div>
+      </div>
+      <button class="boom-btn" id="clinkBtn" hidden>💥 ZOR SE TAKRA — fatafat tap kar!</button>
       <div class="cheers-done" id="cheersDone" hidden>
         <p class="ny-line">“2027 me bhi aise hi ladenge, milenge, aur mai tujhe aise hi jhelunga.
         Tere jaisi dost sabko mile… matlab sabki himmat nahi hogi, par chalo. Cheers, pagli! ❤️”</p>

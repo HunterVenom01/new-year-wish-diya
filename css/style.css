@@ -208,8 +208,60 @@ body.intro-open { overflow: hidden; }
 .note-hint { font-family: var(--mono); font-size: .72rem; color: var(--cream-dim); margin: 1rem 0 1.2rem; }
 
 /* LEVEL 4: cheers 🥂 */
-.glasses { position: relative; display: flex; justify-content: center; gap: 3.5rem; margin: 2rem 0; perspective: 500px; }
-.glass { font-size: 4.2rem; filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .5)); }
+.bar-counter { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 4.5rem; margin: 2rem 0 1.4rem; }
+.cglass {
+  position: relative; width: 74px; height: 100px;
+  border: 3px solid rgba(255, 244, 230, .75); border-top-width: 2px;
+  border-radius: 6px 6px 22px 22px;
+  background: rgba(255, 255, 255, .05);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .45), inset 0 0 18px rgba(255, 255, 255, .08);
+  overflow: visible;
+}
+.cg-liquid {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 0%;
+  border-radius: 0 0 19px 19px;
+  transition: height .12s linear;
+}
+.cg-liquid.wine { height: 74%; background: linear-gradient(to top, #6d1030, #a62550 75%, #c9486f); box-shadow: inset 0 4px 10px rgba(255, 255, 255, .18); }
+.cg-liquid.juice { background: linear-gradient(to top, #c65a12, #ff8b2e 75%, #ffb35c); box-shadow: inset 0 4px 10px rgba(255, 255, 255, .22); }
+.cg-label {
+  position: absolute; bottom: -1.7rem; left: 50%; transform: translateX(-50%);
+  font-family: var(--mono); font-size: .72rem; color: var(--marigold-soft); white-space: nowrap;
+}
+.cg-fill {
+  position: absolute; top: -1.5rem; left: 50%; transform: translateX(-50%);
+  font-family: var(--mono); font-size: .78rem; font-weight: 700; color: var(--cream);
+}
+.pour-bottle {
+  position: absolute; font-size: 2.6rem; z-index: 2;
+  left: calc(50% + 2rem); top: -3.4rem; rotate: 118deg;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .5));
+}
+.toast-pick { display: grid; gap: .7rem; max-width: 24rem; margin: 1.4rem auto 0; }
+.toast-q { font-weight: 700; color: var(--cream); margin-bottom: .2rem; }
+.toast-opt {
+  font: inherit; font-weight: 700; color: var(--cream); cursor: pointer;
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 217, 142, .35);
+  border-radius: 999px; padding: .75rem 1.2rem; transition: transform .15s, background .15s;
+}
+.toast-opt:hover { transform: translateY(-2px) scale(1.03); background: rgba(255, 176, 58, .18); }
+.power-wrap {
+  width: min(22rem, 80vw); height: 14px; margin: 1.2rem auto .4rem;
+  border-radius: 999px; border: 1px solid rgba(255, 217, 142, .4);
+  background: rgba(255, 255, 255, .06); overflow: hidden;
+}
+.power-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--marigold), var(--rose));
+  box-shadow: 0 0 16px rgba(255, 176, 58, .8);
+  transition: width .08s linear;
+}
+#pourBtn, #clinkBtn { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.cg-drop {
+  position: fixed; z-index: 120; width: 8px; height: 12px; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 30%, #ffb35c, #c65a12);
+  border-radius: 50% 50% 60% 60%;
+}
 .ting {
   position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
   font-family: var(--mono); font-weight: 700; font-size: 1.1rem; color: var(--marigold);

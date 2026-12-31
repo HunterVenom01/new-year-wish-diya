@@ -1031,25 +1031,125 @@ document.getElementById("noteNext").addEventListener("click", () => {
   levelSplash("LEVEL 4 🥂 CHEERS WITH BESTIE", () => showScreen("noteScreen", "cheersScreen"));
 });
 
-document.getElementById("cheersBtn").addEventListener("click", function () {
-  this.disabled = true;
+/* --- 3-phase cheers game: BHAR → BOL → TAKRA --- */
+const juiceEl = document.getElementById("juiceLvl");
+const fillPctEl = document.getElementById("fillPct");
+const pourBtn = document.getElementById("pourBtn");
+const pourBottle = document.getElementById("pourBottle");
+let juice = 0, pourTick = null, pourDone = false;
+
+function setJuice(v) {
+  juice = Math.max(0, Math.min(104, v));
+  juiceEl.style.height = Math.min(juice, 100) + "%";
+  fillPctEl.textContent = Math.round(Math.min(juice, 100)) + "%";
+}
+
+function startPour(e) {
+  if (pourDone) return;
+  e.preventDefault();
+  pourBottle.hidden = false;
+  gsap.fromTo(pourBottle, { y: -4 }, { y: 2, duration: 0.18, repeat: -1, yoyo: true });
+  clearInterval(pourTick);
+  pourTick = setInterval(() => {
+    setJuice(juice + 1.6);
+    if (juice >= 104) spillJuice();
+  }, 50);
+}
+function stopPour() {
+  if (pourDone || !pourTick) return;
+  clearInterval(pourTick);
+  pourTick = null;
+  gsap.killTweensOf(pourBottle);
+  pourBottle.hidden = true;
+  if (juice >= 60 && juice <= 100) {
+    pourDone = true;
+    document.getElementById("cheersLine").textContent =
+      juice > 92 ? "Full tank?! 😳 Pakka juice hi hai na ye…" : "Wah, kaam ka kaam kar diya — rare moment 📸";
+    pourBtn.style.display = "none";
+    const tp = document.getElementById("toastPick");
+    tp.hidden = false;
+    gsap.fromTo(tp, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 });
+  } else if (juice > 0) {
+    document.getElementById("cheersLine").textContent = "Itne me kya hoga? 😒 Kanjoosi mat kar — kam se kam 60% bhar";
+  }
+}
+function spillJuice() {
+  clearInterval(pourTick);
+  pourTick = null;
+  gsap.killTweensOf(pourBottle);
+  pourBottle.hidden = true;
+  const g = document.getElementById("glassR").getBoundingClientRect();
+  for (let i = 0; i < 10; i++) {
+    const d = document.createElement("span");
+    d.className = "cg-drop";
+    d.style.left = g.left + Math.random() * g.width + "px";
+    d.style.top = g.top - 6 + "px";
+    document.body.appendChild(d);
+    gsap.to(d, { y: 90 + Math.random() * 60, x: Math.random() * 60 - 30, opacity: 0,
+      duration: 0.7 + Math.random() * 0.4, ease: "power1.in", onComplete: () => d.remove() });
+  }
+  document.getElementById("cheersLine").textContent = "DEKH! Gira diya na 🤦‍♂️ Poora counter chipchipa ho gaya… phirse bhar";
+  gsap.fromTo("#glassR", { x: -4 }, { x: 4, duration: 0.06, repeat: 7, yoyo: true, clearProps: "x" });
+  setJuice(0);
+}
+pourBtn.addEventListener("pointerdown", startPour);
+["pointerup", "pointerleave", "pointercancel"].forEach((ev) => pourBtn.addEventListener(ev, stopPour));
+
+/* phase 2: kis ke naam ka toast */
+const TOAST_REACTS = [
+  "2027 ke naam? Thoda boring… par chalega 😒 Ab ZOR se takra 👇",
+  "Awww dosti ke naam ❤️ Senti ho gayi na — screenshot le raha hu 😏 Ab takra 👇",
+  "Teri bezzati kabhi band nahi hogi beta 😂 Phir bhi cheers — ab takra 👇",
+];
+document.querySelectorAll(".toast-opt").forEach((b, i) => {
+  b.addEventListener("click", () => {
+    document.getElementById("cheersLine").textContent = TOAST_REACTS[i];
+    document.getElementById("toastPick").hidden = true;
+    const cb = document.getElementById("clinkBtn"), pw = document.getElementById("powerWrap");
+    cb.hidden = false;
+    pw.hidden = false;
+    gsap.fromTo([pw, cb], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.1 });
+  });
+});
+
+/* phase 3: zor se takra — power meter, fatafat tap */
+let clinkPower = 0, clinkDecay = null, clinked = false;
+document.getElementById("clinkBtn").addEventListener("click", function () {
+  if (clinked) return;
+  clinkPower = Math.min(100, clinkPower + 15);
+  document.getElementById("powerBar").style.width = clinkPower + "%";
+  gsap.fromTo(this, { scale: 1.07 }, { scale: 1, duration: 0.15 });
+  if (!clinkDecay)
+    clinkDecay = setInterval(() => {
+      if (clinked) return;
+      clinkPower = Math.max(0, clinkPower - 1.4);
+      document.getElementById("powerBar").style.width = clinkPower + "%";
+      if (clinkPower === 0) document.getElementById("cheersLine").textContent = "Itni dheere? 👵 Fatafat tap kar, power girti ja rahi hai!";
+    }, 60);
+  if (clinkPower >= 100) doClink(this);
+});
+function doClink(btn) {
+  clinked = true;
+  clearInterval(clinkDecay);
+  btn.style.display = "none";
   const L = document.getElementById("glassL"), R = document.getElementById("glassR");
-  gsap.to(L, { x: 34, rotation: 18, duration: 0.45, ease: "power2.in" });
-  gsap.to(R, { x: -34, rotation: -18, duration: 0.45, ease: "power2.in", onComplete: () => {
+  gsap.to(L, { x: 52, rotation: 14, duration: 0.3, ease: "power3.in" });
+  gsap.to(R, { x: -52, rotation: -14, duration: 0.3, ease: "power3.in", onComplete: () => {
     const ting = document.getElementById("ting");
     ting.hidden = false;
-    gsap.fromTo(ting, { scale: 0.3, opacity: 0 }, { scale: 1.2, opacity: 1, duration: 0.35, ease: "back.out(2)" });
+    gsap.fromTo(ting, { scale: 0.3, opacity: 0 }, { scale: 1.4, opacity: 1, duration: 0.35, ease: "back.out(2)" });
     confettiAt(ting);
-    gsap.to([L, R], { x: 0, rotation: 0, duration: 0.6, delay: 0.3, ease: "elastic.out(1,.4)" });
-    document.getElementById("cheersLine").textContent = "TING hua matlab official ho gaya — 2027 pakka hamara hai 😌";
+    gsap.fromTo("#cheersScreen", { x: -7 }, { x: 7, duration: 0.05, repeat: 9, yoyo: true, clearProps: "x" });
+    gsap.to([L, R], { x: 0, rotation: 0, duration: 0.7, delay: 0.35, ease: "elastic.out(1,.4)" });
+    document.getElementById("cheersLine").textContent = "TING!!! 🔔 Itni zor se mara ki 2026 bhi sun ke bhaag gaya 😌";
     setTimeout(() => {
+      document.getElementById("powerWrap").hidden = true;
       const done = document.getElementById("cheersDone");
       done.hidden = false;
       gsap.fromTo(done, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 });
-      this.style.display = "none";
-    }, 900);
+    }, 1100);
   }});
-});
+}
 
 /* LEVEL 5: overlay band, hero/ticket pe */
 document.getElementById("nyEnter2").addEventListener("click", () => {
