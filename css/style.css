@@ -602,7 +602,7 @@ img { max-width: 100%; display: block; }
   width: 240px; z-index: 5;
 }
 .train-flip { transition: transform .4s ease; }
-.train.moving .train-name { opacity: 0; }
+.train.moving .train-name, .train.en-route .train-name { opacity: 0; }
 .train-name { transition: opacity .3s ease; }
 .train-svg { width: 100%; height: auto; display: block; }
 .train.moving .train-svg { animation: chug .6s ease-in-out infinite; }
@@ -830,6 +830,11 @@ img { max-width: 100%; display: block; }
   .ticket-right { width: 100%; border-left: none; border-top: 2px dashed #c9b391; flex-direction: row; }
   .ticket-punch, .ticket::after { display: none; }
   .moon { width: 60px; height: 60px; }
+  .board-btn { font-size: .92rem; padding: .8rem 1.3rem; white-space: nowrap; }
+  .boom-btn { font-size: .95rem; padding: .85rem 1.5rem; }
+  .cglass { width: 64px; height: 88px; }
+  .bar-counter { gap: 3rem; }
+  .pour-bottle { left: calc(50% + 1.4rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

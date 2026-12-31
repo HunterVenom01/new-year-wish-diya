@@ -196,24 +196,49 @@ const viewportEl = document.querySelector(".journey .viewport");
 /* camera follows the train across the map */
 const CAM_S = window.innerWidth < 700 ? 0.72 : 1;
 const camBias = { y: 0 }; // station pe rukne par thoda upar dekho (card ke liye)
+
+/* train ko hum khud path pe rakhte hai (MotionPath 3D tilt ke saath galat napta hai):
+   map coords me seedha pointAt() se — SVG aur train ek hi plane me, alignment pakki */
+const TRAIN_AX = 120, TRAIN_AY = 63; // element me wheel-line ka point (240px wide, wheels ~63px)
+const trainName = train.querySelector(".train-name");
+const trainProg = { p: 0.022 };
+gsap.set(train, { transformOrigin: TRAIN_AX + "px " + TRAIN_AY + "px" });
+
+function setTrainAt(p) {
+  const pt = pointAt(p);
+  const ahead = pointAt(Math.min(1, p + 0.002));
+  const ang = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI;
+  gsap.set(train, { x: pt.x - TRAIN_AX, y: pt.y - TRAIN_AY, rotation: ang });
+  let r = ((ang % 360) + 360) % 360;
+  /* play-mat style: train road pe flat, left jaate waqt flip (ulti na dikhe) */
+  const leftward = r > 90 && r < 270;
+  trainFlip.style.transform = leftward ? "scaleY(-1)" : "";
+  /* nameplate train-flip ke bahar hai — use khud seedha karo */
+  trainName.style.transform = "translateX(-50%)" + (leftward ? " rotate(180deg)" : "");
+}
+
 function camTick() {
-  const tx = gsap.getProperty(train, "x"), ty = gsap.getProperty(train, "y") - camBias.y;
+  const pt = pointAt(trainProg.p);
+  const tx = pt.x, ty = pt.y - camBias.y;
   const vpw = viewportEl.clientWidth, vph = viewportEl.clientHeight;
   let mx = vpw / 2 - tx * CAM_S, my = vph / 2 - ty * CAM_S;
   mx = Math.min(0, Math.max(vpw - MAP_W * CAM_S, mx));
   my = Math.min(0, Math.max(vph - MAP_H * CAM_S, my));
   map.style.transform = `translate(${mx}px, ${my}px) scale(${CAM_S})`;
-  let r = gsap.getProperty(train, "rotation") % 360;
-  if (r < 0) r += 360;
-  /* billboard: board tilted hai, train khadi rehti hai; left jaate waqt flip */
-  trainFlip.style.transform = (r > 90 && r < 270 ? "scaleY(-1) " : "") + "rotateX(-13deg)";
 }
-const RAIL = (a, b) => ({
-  path: "#railPath", align: "#railPath", alignOrigin: [0.5, 0.62],
-  autoRotate: true, start: a, end: b,
-});
+
+/* progress tween helper — sab drives isi se */
+function driveRail(to, dur, ease, onComplete) {
+  return gsap.to(trainProg, {
+    p: to, duration: dur, ease: ease || "power2.inOut",
+    onUpdate: () => { setTrainAt(trainProg.p); camTick(); },
+    onComplete,
+  });
+}
+
 /* park the train at the start of the line */
-gsap.to(train, { motionPath: RAIL(0, 0.004), duration: 0.01, onUpdate: camTick });
+setTrainAt(trainProg.p);
+camTick();
 
 /* route map strip */
 const routeLine = document.getElementById("routeLine");
@@ -283,26 +308,22 @@ function driveTo(i) {
   const dur = reduceMotion ? 0.8 : 3 + (PROGS[i] - from) * 35; // natural, map-paced
   horn();
   train.classList.add("moving");
+  train.classList.add("en-route"); /* ab nameplate ki zaroorat nahi — signs se takrati hai */
   gsap.to(camBias, { y: 0, duration: 0.8, onUpdate: camTick });
   hint.textContent = `Hunter Superfast Exp 🚂 ${WISHES[i].name} ki taraf…`;
   routeTrain.style.transitionDuration = dur + "s";
   routeTrain.style.left = (i / (WISHES.length - 1)) * 100 + "%";
-  gsap.to(train, {
-    motionPath: RAIL(from, PROGS[i]),
-    duration: dur, ease: "power2.inOut",
-    onUpdate: camTick,
-    onComplete: () => {
-      train.classList.remove("moving");
-      currentStop = i;
-      routeDots[i].classList.add("reached");
-      routeNames.children[i].classList.add("reached");
-      routeLine.style.setProperty("--route-progress", i / (WISHES.length - 1));
-      hint.textContent = `Station ${i + 1}/${WISHES.length} · ${WISHES[i].name} — gift khol! 🎁`;
-      const gift = stations[i].querySelector(".gift");
-      gsap.fromTo(gift, { scale: 0, y: 30 }, { scale: 1, y: 0, duration: 0.6, ease: "back.out(2)" });
-      gift.classList.add("ready");
-      gsap.to(camBias, { y: 185, duration: 0.9, ease: "power2.out", onUpdate: camTick });
-    },
+  driveRail(PROGS[i], dur, "power2.inOut", () => {
+    train.classList.remove("moving");
+    currentStop = i;
+    routeDots[i].classList.add("reached");
+    routeNames.children[i].classList.add("reached");
+    routeLine.style.setProperty("--route-progress", i / (WISHES.length - 1));
+    hint.textContent = `Station ${i + 1}/${WISHES.length} · ${WISHES[i].name} — gift khol! 🎁`;
+    const gift = stations[i].querySelector(".gift");
+    gsap.fromTo(gift, { scale: 0, y: 30 }, { scale: 1, y: 0, duration: 0.6, ease: "back.out(2)" });
+    gift.classList.add("ready");
+    gsap.to(camBias, { y: 185, duration: 0.9, ease: "power2.out", onUpdate: camTick });
   });
 }
 
@@ -470,14 +491,9 @@ function trainArrives() {
   hint.textContent = "Hunter Superfast Exp platform pe aa rahi hai… 🚂";
   horn();
   train.classList.add("moving");
-  gsap.to(train, {
-    motionPath: RAIL(0.004, P_BOARD),
-    duration: reduceMotion ? 0.8 : 4, ease: "power2.inOut",
-    onUpdate: camTick,
-    onComplete: () => {
-      train.classList.remove("moving");
-      boardPassenger();
-    },
+  driveRail(P_BOARD, reduceMotion ? 0.8 : 4, "power2.inOut", () => {
+    train.classList.remove("moving");
+    boardPassenger();
   });
 }
 
