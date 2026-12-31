@@ -715,8 +715,8 @@ const NOTE_BURSTS = [
 let stopSkyShow = null;
 let skyCtl = null;
 
-function startSkyEngine() {
-  const cv = document.getElementById("skyShow");
+function startSkyEngine(canvasEl) {
+  const cv = canvasEl || document.getElementById("skyShow");
   cv.hidden = false;
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
   const W = (cv.width = innerWidth * DPR);
@@ -735,21 +735,22 @@ function startSkyEngine() {
       apex: H * apexf, onBoom, col: col || "#ffd98e",
     });
   }
-  function burst(x, y, n, pow) {
+  function burst(x, y, n, pow, palette) {
+    const pal = palette || COLORS;
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const sp = Math.sqrt(Math.random()) * pow * DPR;
       parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
         life: 1, dk: 0.006 + Math.random() * 0.012,
-        c: COLORS[(Math.random() * COLORS.length) | 0], r: (1.1 + Math.random() * 1.7) * DPR });
+        c: pal[(Math.random() * pal.length) | 0], r: (1.1 + Math.random() * 1.7) * DPR });
     }
     flash = Math.min(1, flash + 0.5);
   }
   /* patakhe ke particles se naam likhna */
-  function nameInSky(cx, cy, text) {
+  function nameInSky(cx, cy, text, maxFs) {
     const off = document.createElement("canvas");
     const probe = off.getContext("2d");
-    let fs = 150 * DPR;
+    let fs = (maxFs || 150) * DPR;
     probe.font = `900 ${fs}px 'Bricolage Grotesque', sans-serif`;
     const tw = probe.measureText(text).width;
     if (tw > W * 0.92) fs *= (W * 0.92) / tw;
@@ -1417,10 +1418,58 @@ document.getElementById("goArrival").addEventListener("click", () => {
   }, 800);
 });
 
+/* ============ GRAND FINALE 🎆 — poora aasman bhar jata hai ============ */
+let finaleDone = false;
 document.getElementById("boomBtn").addEventListener("click", () => {
-  for (let i = 0; i < 5; i++) {
+  if (finaleDone) return;
+  finaleDone = true;
+  const fin = document.getElementById("finale");
+  fin.hidden = false;
+  document.body.style.overflow = "hidden";
+  gsap.fromTo(fin, { opacity: 0 }, { opacity: 1, duration: 0.8 });
+
+  const eng = startSkyEngine(document.getElementById("finaleSky"));
+  const PALS = [
+    ["#ffd98e", "#ffb03a", "#fff4e6"],            /* sona */
+    ["#ff6b8a", "#ff9ab0", "#ffd3dd"],            /* gulabi */
+    ["#b89aff", "#8a6cf0", "#e0d4ff"],            /* baingani */
+    ["#5ad1b3", "#8ef0d8", "#d2fff2"],            /* firozi */
+    ["#ff8e5e", "#ffc27a", "#ffe9c9"],            /* narangi */
+    ["#8ab4ff", "#bcd4ff", "#fff4e6"],            /* aasmani */
+  ];
+  /* 10 bade rocket — alag jagah, alag rang, aasman bhar jaye */
+  const XS = [0.5, 0.18, 0.82, 0.32, 0.68, 0.1, 0.9, 0.42, 0.58, 0.25];
+  XS.forEach((xf, i) => {
     setTimeout(() => {
-      burst(canvas.width * Math.random(), canvas.height * (0.1 + Math.random() * 0.5), 70);
-    }, i * 180);
-  }
+      eng.fire(xf, 0.1 + Math.random() * 0.32, (x, y) => {
+        const pal = PALS[i % PALS.length];
+        eng.burst(x, y, 160 + Math.random() * 80, 8 + Math.random() * 3.5, pal);
+        /* double-dhamaka crackle */
+        setTimeout(() => {
+          for (let k = 0; k < 4; k++)
+            eng.burst(x + (Math.random() * 320 - 160) * eng.DPR, y + (Math.random() * 200 - 100) * eng.DPR, 34, 3.6, pal);
+        }, 420);
+      }, PALS[i % PALS.length][0]);
+    }, 600 + i * 850);
+  });
+  /* beech me: aasman pe naam — patakhe ke particles se */
+  setTimeout(() => {
+    eng.nameInSky(eng.W * 0.5, eng.H * 0.12, "HAPPY NEW YEAR", 74);
+    eng.nameInSky(eng.W * 0.5, eng.H * 0.27, "KUTTIYA ❤", 150);
+  }, 3400);
+  /* chhote ambient patakhe chalte rehte hai */
+  const amb = setInterval(() => {
+    eng.burst(eng.W * (0.06 + Math.random() * 0.88), eng.H * (0.05 + Math.random() * 0.4), 40, 4.5, PALS[(Math.random() * PALS.length) | 0]);
+  }, 1300);
+  /* the end */
+  setTimeout(() => {
+    const end = document.getElementById("finaleEnd");
+    end.hidden = false;
+    gsap.fromTo(end, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.8 });
+  }, 600 + 10 * 850 + 2600);
+  document.getElementById("replayBtn").addEventListener("click", () => {
+    clearInterval(amb);
+    eng.stop();
+    location.reload();
+  });
 });
