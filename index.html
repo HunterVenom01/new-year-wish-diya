@@ -116,6 +116,45 @@
   </div>
 </section>
 
+<!-- ============ TASK STATION : THE GAME ============ -->
+<section class="task" id="task">
+  <div class="sky">
+    <div class="stars stars-a"></div>
+    <div class="stars stars-b"></div>
+  </div>
+  <div class="task-inner">
+    <p class="task-kicker">⚠ Signal red hai · Ticket checking</p>
+    <h2 class="task-title">Aage jaane ke liye<br/>pehle ye pass kar 😏</h2>
+
+    <!-- step 1: the impossible question -->
+    <div class="quiz" id="quizStep">
+      <p class="quiz-q">Q. Tera sabse acha, sabse funny, sabse handsome dost kaun hai?</p>
+      <div class="quiz-arena" id="quizArena">
+        <button class="quiz-btn quiz-right" id="rightBtn">Abhishek 😎</button>
+        <button class="quiz-btn quiz-wrong" id="wrongBtn" type="button">Koi aur 🙄</button>
+      </div>
+      <p class="quiz-taunt" id="quizTaunt"></p>
+    </div>
+
+    <!-- step 2: scratch card (hidden until step 1 done) -->
+    <div class="scratch-wrap" id="scratchStep" hidden>
+      <p class="quiz-q">Sahi jawab! 🎉 Ab ye scratch kar — nakhoon toh bade hain hi tere 💅</p>
+      <div class="scratch-card">
+        <img src="images/diya-21.jpg" alt="Surprise" class="scratch-under" />
+        <div class="scratch-msg">Tu meri sabse<br/>favourite Kuttiya hai 🐾❤️</div>
+        <canvas id="scratchCanvas"></canvas>
+      </div>
+      <p class="scratch-hint" id="scratchHint">👆 Ungli / mouse ghuma ke scratch kar</p>
+    </div>
+
+    <!-- unlocked -->
+    <div class="task-done" id="taskDone" hidden>
+      <p class="task-done-big">🔓 Gate khul gaya!</p>
+      <button class="boom-btn" id="goArrival">Platform 2026 pe utar 🚉</button>
+    </div>
+  </div>
+</section>
+
 <!-- ============ ARRIVAL : 2026 ============ -->
 <section class="arrival" id="arrival">
   <div class="sky">

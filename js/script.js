@@ -258,6 +258,117 @@ new IntersectionObserver(
   { threshold: 0.25 }
 ).observe(document.getElementById("arrival"));
 
+/* ============================================================
+   TASK STATION — the game gate before Platform 2026
+   ============================================================ */
+const arrival = document.getElementById("arrival");
+arrival.classList.add("locked");
+
+/* step 1: the runaway wrong answer */
+const wrongBtn = document.getElementById("wrongBtn");
+const quizArena = document.getElementById("quizArena");
+const quizTaunt = document.getElementById("quizTaunt");
+const TAUNTS = [
+  "Arre? Bhaag gaya 😂",
+  "Phir try kar le, phir bhagega 🏃‍♂️",
+  "Zidd mat kar, jawab ek hi hai 😏",
+  "Itni mehnat gym mein ki hoti... 🏋️‍♀️",
+  "Accha chal, ab toh pakad hi le 🤲",
+  "Okay ye embarrassing ho raha hai ab 💀",
+];
+let dodges = 0;
+
+function flee() {
+  dodges++;
+  wrongBtn.classList.add("fleeing");
+  const pad = 10;
+  const bw = wrongBtn.offsetWidth, bh = wrongBtn.offsetHeight;
+  const maxX = quizArena.clientWidth - bw - pad;
+  const maxY = quizArena.clientHeight - bh - pad;
+  wrongBtn.style.left = pad + Math.random() * Math.max(maxX, 1) + "px";
+  wrongBtn.style.top = pad + Math.random() * Math.max(maxY, 1) + "px";
+  quizTaunt.textContent = TAUNTS[Math.min(dodges - 1, TAUNTS.length - 1)];
+  if (dodges >= 6) wrongBtn.style.transform = `scale(${Math.max(1 - (dodges - 5) * 0.15, 0.3)})`;
+}
+wrongBtn.addEventListener("pointerover", flee);
+wrongBtn.addEventListener("touchstart", (e) => { e.preventDefault(); flee(); }, { passive: false });
+wrongBtn.addEventListener("click", flee);
+
+/* right answer → scratch card */
+document.getElementById("rightBtn").addEventListener("click", () => {
+  document.getElementById("quizStep").hidden = true;
+  const step = document.getElementById("scratchStep");
+  step.hidden = false;
+  initScratch();
+  step.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+/* step 2: scratch card */
+function initScratch() {
+  const c = document.getElementById("scratchCanvas");
+  const card = c.parentElement;
+  c.width = card.clientWidth;
+  c.height = card.clientHeight;
+  const sx = c.getContext("2d");
+
+  // foil cover
+  const grad = sx.createLinearGradient(0, 0, c.width, c.height);
+  grad.addColorStop(0, "#7a5fd0"); grad.addColorStop(.5, "#b89aff"); grad.addColorStop(1, "#5a4499");
+  sx.fillStyle = grad;
+  sx.fillRect(0, 0, c.width, c.height);
+  sx.fillStyle = "rgba(255,255,255,.85)";
+  sx.font = "700 20px Bricolage Grotesque, sans-serif";
+  sx.textAlign = "center";
+  sx.fillText("✨ SCRATCH KAR ✨", c.width / 2, c.height / 2 - 8);
+  sx.font = "500 13px JetBrains Mono, monospace";
+  sx.fillText("(mehnat kar le thodi)", c.width / 2, c.height / 2 + 16);
+
+  let scratching = false, done = false;
+  const scratch = (e) => {
+    if (!scratching || done) return;
+    const r = c.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+    sx.globalCompositeOperation = "destination-out";
+    sx.beginPath();
+    sx.arc(x, y, 26, 0, Math.PI * 2);
+    sx.fill();
+  };
+  const checkDone = () => {
+    if (done) return;
+    const d = sx.getImageData(0, 0, c.width, c.height).data;
+    let clear = 0;
+    for (let i = 3; i < d.length; i += 64) if (d[i] === 0) clear++;
+    if (clear / (d.length / 64) > 0.45) {
+      done = true;
+      c.style.transition = "opacity .8s";
+      c.style.opacity = "0";
+      document.getElementById("scratchHint").textContent = "Dekha? Itni mehnat pehli baar ki hogi tune 😂";
+      setTimeout(unlockArrival, 900);
+    }
+  };
+  c.addEventListener("pointerdown", (e) => { scratching = true; scratch(e); });
+  window.addEventListener("pointerup", () => { scratching = false; checkDone(); });
+  c.addEventListener("pointermove", (e) => { scratch(e); });
+  c.addEventListener("touchmove", (e) => { e.preventDefault(); scratching = true; scratch(e); }, { passive: false });
+  c.addEventListener("touchend", () => { scratching = false; checkDone(); });
+}
+
+/* unlock the final section */
+function unlockArrival() {
+  document.getElementById("scratchStep").hidden = true;
+  document.getElementById("taskDone").hidden = false;
+}
+document.getElementById("goArrival").addEventListener("click", () => {
+  arrival.classList.remove("locked");
+  arrival.scrollIntoView({ behavior: "smooth" });
+  setTimeout(() => {
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => burst(canvas.width * Math.random(), canvas.height * (0.1 + Math.random() * 0.5), 70), i * 200);
+    }
+  }, 800);
+});
+
 document.getElementById("boomBtn").addEventListener("click", () => {
   for (let i = 0; i < 5; i++) {
     setTimeout(() => {
