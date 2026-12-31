@@ -48,6 +48,13 @@ const WISHES = [
     text: "'5 min mein aa rahi hu' — 2019 se sun raha hu ye jhooth 🤥 Ye train bhi teri wajah se 7 saal late chal rahi hai 🚂💨",
   },
   {
+    name: "MISSED CALL MUSEUM",
+    emoji: "📵🍿",
+    img: "images/diya-01.jpg",
+    imgCap: "47 missed calls ke baad ka face 😤📱",
+    text: "Haan haan, maanta hu — mai call nahi uthata, movie ke time reply nahi karta 🍿 Par tu jo preshan hoti rehti hai na 'phone kyu nahi uthaya' — wahi toh pyaar hai pagli 😌 Waise bhi teri 2 ghante ki call ka summary hota hai: 'kuch nahi yaar, tu bata' 😂",
+  },
+  {
     name: "7 SAAL PURANA KABADA",
     emoji: "🫂💛",
     img: "images/diya-19.jpg",
@@ -65,7 +72,6 @@ const WISHES = [
 
 /* "Kaand album" — baaki photos, har ek pe ek taana 📂 */
 const ALBUM = [
-  { img: "images/diya-01.jpg", cap: "Same pose, 50th photo 🔁📸" },
   { img: "images/diya-02.jpg", cap: "Peeche mud ke dekha, aage nikal gayi akal 🚶‍♀️💨" },
   { img: "images/diya-05.jpg", cap: "Khud ke jokes pe khud hasna — talent hai 🤌😂" },
   { img: "images/diya-06.jpg", cap: "Photo blur nahi hai, camera ne focus karne se mana kar diya 📷🙅" },
@@ -103,6 +109,11 @@ WISHES.forEach((w, i) => {
       </div>
       <span class="emoji">${w.emoji}</span>
       <p>${w.text}</p>
+      <button class="depart-btn" type="button">Aage chalo 🚂</button>
+    </div>
+    <div class="gift" role="button" tabindex="0" aria-label="Gift kholo">
+      <div class="gift-lid"></div>
+      <div class="gift-box">🎀</div>
     </div>
     <div class="station-sign">${w.name}</div>
     <div class="station-lamp"></div>
@@ -135,48 +146,244 @@ document.querySelectorAll(".lanterns").forEach((wrap) => {
 
 const worldWidthVw = (WISHES.length + 2) * STATION_GAP_VW;
 world.style.width = worldWidthVw + "vw";
-journey.style.height = WISHES.length * 120 + "vh"; // scroll length: ~1.2 screens per station
+journey.style.height = "100svh"; // auto-journey: no scroll track needed
 
-/* ---- scroll-driven journey: world slides left past the train ---- */
-const ride = gsap.to(world, {
-  x: () => -(worldWidthVw - 100) * vw(),
-  ease: "none",
-  scrollTrigger: {
-    trigger: journey,
-    start: "top top",
-    end: "bottom bottom",
-    scrub: 1,
-    invalidateOnRefresh: true,
-  },
+/* ============================================================
+   AUTO JOURNEY — Hunter Superfast Exp drives itself:
+   horn bajata hai, dhuan chhodta hai, station pe rukta hai,
+   har station pe ek gift surprise. Game on. 🎮
+   ============================================================ */
+const train = document.getElementById("train");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const stations = [...document.querySelectorAll(".station")];
+const hillsFar = document.querySelector(".hills-far");
+const hillsNear = document.querySelector(".hills-near");
+
+/* route map strip */
+const routeLine = document.getElementById("routeLine");
+const routeNames = document.getElementById("routeNames");
+const routeTrain = document.getElementById("routeTrain");
+const SHORT = ["BESTI", "2019", "OVRTHNK", "DRAMA", "SELFIE", "LATE", "MISSD", "7 SAAL", "SENTI"];
+WISHES.forEach((w, i) => {
+  const pct = (i / (WISHES.length - 1)) * 100;
+  const dot = document.createElement("span");
+  dot.className = "route-dot";
+  dot.style.left = pct + "%";
+  routeLine.appendChild(dot);
+  const nm = document.createElement("span");
+  nm.textContent = SHORT[i] || w.name.split(" ")[0];
+  routeNames.appendChild(nm);
 });
+const routeDots = [...routeLine.querySelectorAll(".route-dot")];
 
-/* parallax scenery (far layers move slower than the world) */
-document.querySelectorAll(".journey .layer").forEach((layer) => {
-  gsap.to(layer, {
-    x: () => -(worldWidthVw - 100) * vw() * parseFloat(layer.dataset.speed),
-    ease: "none",
-    scrollTrigger: { trigger: journey, start: "top top", end: "bottom bottom", scrub: 1, invalidateOnRefresh: true },
-  });
+/* horn — WebAudio two-tone, like a real Indian loco */
+let audioCtx = null, soundOn = false;
+const soundBtn = document.getElementById("soundBtn");
+soundBtn.addEventListener("click", () => {
+  soundOn = !soundOn;
+  if (soundOn && !audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  soundBtn.textContent = soundOn ? "🔊 Horn: ON" : "🔇 Horn: OFF";
+  if (soundOn) horn();
 });
+function tone(freq, t0, dur) {
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = "sawtooth"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(0.12, t0 + 0.05);
+  g.gain.setValueAtTime(0.12, t0 + dur - 0.12);
+  g.gain.linearRampToValueAtTime(0, t0 + dur);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(t0); o.stop(t0 + dur);
+}
+function horn() {
+  if (!soundOn || !audioCtx) return;
+  const t = audioCtx.currentTime;
+  tone(312, t, 0.7); tone(395, t, 0.7);          // two-tone blast
+  tone(312, t + 0.85, 1.1); tone(395, t + 0.85, 1.1);
+}
 
-/* station cards pop in as the train reaches them */
-document.querySelectorAll(".station-card").forEach((card, i) => {
-  gsap.to(card, {
-    opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.6)",
-    scrollTrigger: {
-      trigger: card,
-      containerAnimation: ride,
-      start: "left 75%",
-      toggleActions: "play none none reverse",
-      onEnter: () => (hint.textContent = `Station ${i + 1}/${WISHES.length} · ${WISHES[i].name}`),
-      onEnterBack: () => (hint.textContent = `Station ${i + 1}/${WISHES.length} · ${WISHES[i].name}`),
+/* smoke — engine se dhuan jab tak train chal rahi hai */
+const smokeBox = document.querySelector(".smoke");
+setInterval(() => {
+  if (reduceMotion || document.hidden) return;
+  const moving = train.classList.contains("moving");
+  if (!moving && Math.random() > 0.25) return;    // idle: halka halka
+  const p = document.createElement("span");
+  p.className = "puff";
+  const s = moving ? 0.8 + Math.random() * 0.7 : 0.4 + Math.random() * 0.3;
+  p.style.transform = `scale(${s})`;
+  p.style.animationDuration = (moving ? 1.6 : 2.6) + Math.random() + "s";
+  smokeBox.appendChild(p);
+  p.addEventListener("animationend", () => p.remove());
+}, 230);
+
+/* drive logic — station to station, gift to gift */
+let currentStop = -1;
+let journeyStarted = false;
+
+function stationTargetX(i) {
+  const stationX = (i + 1.1) * STATION_GAP_VW * vw();
+  const trainRect = train.getBoundingClientRect();
+  const trainFront = trainRect.right + Math.min(60, window.innerWidth * 0.05);
+  return -(stationX - trainFront);
+}
+
+function driveTo(i) {
+  const dur = reduceMotion ? 0.8 : i === 0 ? 5 : 4;
+  horn();
+  train.classList.add("moving");
+  hint.textContent = `Hunter Superfast Exp 🚂 ${WISHES[i].name} ki taraf…`;
+  routeTrain.style.transitionDuration = dur + "s";
+  routeTrain.style.left = (i / (WISHES.length - 1)) * 100 + "%";
+  const x = stationTargetX(i);
+  gsap.to(hillsFar, { x: x * 0.25, duration: dur, ease: "power2.inOut" });
+  gsap.to(hillsNear, { x: x * 0.5, duration: dur, ease: "power2.inOut" });
+  gsap.to(world, {
+    x, duration: dur, ease: "power2.inOut",
+    onComplete: () => {
+      train.classList.remove("moving");
+      currentStop = i;
+      routeDots[i].classList.add("reached");
+      routeNames.children[i].classList.add("reached");
+      routeLine.style.setProperty("--route-progress", i / (WISHES.length - 1));
+      hint.textContent = `Station ${i + 1}/${WISHES.length} · ${WISHES[i].name} — gift khol! 🎁`;
+      const gift = stations[i].querySelector(".gift");
+      gsap.fromTo(gift, { scale: 0, y: 30 }, { scale: 1, y: 0, duration: 0.6, ease: "back.out(2)" });
+      gift.classList.add("ready");
     },
   });
+}
+
+/* gift open → confetti + card reveal */
+function confettiAt(el) {
+  const r = el.getBoundingClientRect();
+  const colors = ["#ffb03a", "#ff6b8a", "#ffd98e", "#b89aff", "#fff4e6"];
+  for (let i = 0; i < 16; i++) {
+    const c = document.createElement("span");
+    c.className = "mini-confetti";
+    c.style.left = r.left + r.width / 2 + "px";
+    c.style.top = r.top + r.height / 2 + "px";
+    c.style.background = colors[i % colors.length];
+    document.body.appendChild(c);
+    const ang = Math.random() * Math.PI * 2, dist = 50 + Math.random() * 90;
+    c.animate(
+      [
+        { transform: "translate(0,0) rotate(0) scale(1)", opacity: 1 },
+        { transform: `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist - 60}px) rotate(${Math.random() * 540}deg) scale(.4)`, opacity: 0 },
+      ],
+      { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.2,.8,.3,1)" }
+    ).onfinish = () => c.remove();
+  }
+}
+
+/* ---- station mini-games: kuch stations pe extra surprise 🎮 ---- */
+function revealCard(st, card, i) {
+  card.classList.add("revealed");
+  gsap.to(card, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.6)" });
+  hint.textContent = `Station ${i + 1}/${WISHES.length} · ${WISHES[i].name}`;
+}
+
+/* MISSED CALL MUSEUM: fake incoming call pehle 📞 */
+function callGame(st, card, i) {
+  const sc = document.createElement("div");
+  sc.className = "call-screen";
+  sc.innerHTML = `
+    <p class="call-label">📱 Incoming call…</p>
+    <p class="call-name">Abhishek Hunter 😎</p>
+    <p class="call-sub">(pehli baar khud call kar raha hai, itihaas ban gaya)</p>
+    <div class="call-btns">
+      <button type="button" class="call-pick">📞 Utha le</button>
+      <button type="button" class="call-cut">❌ Kaat de</button>
+    </div>
+    <p class="call-result"></p>`;
+  st.appendChild(sc);
+  gsap.fromTo(sc, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.8)" });
+  const finish = (msg) => {
+    sc.querySelector(".call-result").textContent = msg;
+    sc.querySelector(".call-btns").style.display = "none";
+    setTimeout(() => {
+      gsap.to(sc, { opacity: 0, y: -20, duration: 0.4, onComplete: () => { sc.remove(); revealCard(st, card, i); } });
+    }, 2200);
+  };
+  sc.querySelector(".call-pick").addEventListener("click", () =>
+    finish("Tu-tu-tu… kaat diya 😂 Movie chal rahi hai na 🍿 Ab samjhi mera scene?"));
+  sc.querySelector(".call-cut").addEventListener("click", () =>
+    finish("Arre wah, badla le liya? 😏 Chal barabar hua ab."));
+}
+
+/* OVERTHINKING NAGAR: thought bubbles phodo 💭 */
+function bubbleGame(st, card, i) {
+  const THOUGHTS = ["Reply kyu nahi aaya? 🤔", "Kal kya pehnu? 😩", "Usne aisa kyu bola hoga? 🙄"];
+  let left = THOUGHTS.length;
+  hint.textContent = "Iske dimag ke saare khayal phod! 💭👇";
+  THOUGHTS.forEach((t, n) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bubble";
+    b.textContent = t;
+    b.style.left = 8 + n * 30 + "%";
+    b.style.bottom = 200 + (n % 2) * 70 + "px";
+    st.appendChild(b);
+    gsap.fromTo(b, { scale: 0 }, { scale: 1, duration: 0.45, delay: n * 0.15, ease: "back.out(2)" });
+    b.addEventListener("click", () => {
+      confettiAt(b);
+      gsap.to(b, { scale: 0, duration: 0.25, onComplete: () => b.remove() });
+      if (--left === 0) setTimeout(() => revealCard(st, card, i), 300);
+    });
+  });
+}
+
+const MINI_GAMES = { "MISSED CALL MUSEUM": callGame, "OVERTHINKING NAGAR": bubbleGame };
+
+stations.forEach((st, i) => {
+  const gift = st.querySelector(".gift");
+  const card = st.querySelector(".station-card");
+  const openGift = () => {
+    /* gift sirf tab khulta hai jab train ISI station pe rukki ho */
+    if (currentStop !== i || !gift.classList.contains("ready") || gift.classList.contains("opened")) return;
+    gift.classList.add("opened");
+    confettiAt(gift);
+    gsap.to(gift.querySelector(".gift-lid"), { y: -70, rotation: -25, opacity: 0, duration: 0.5, ease: "power2.out" });
+    gsap.to(gift, { scale: 0.6, opacity: 0, duration: 0.45, delay: 0.25, ease: "power2.in",
+      onComplete: () => {
+        gift.style.display = "none";
+        const game = MINI_GAMES[WISHES[i].name];
+        if (game) game(st, card, i);
+        else revealCard(st, card, i);
+      },
+    });
+  };
+  gift.addEventListener("click", openGift);
+  gift.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") openGift(); });
+
+  st.querySelector(".depart-btn").addEventListener("click", () => {
+    gsap.to(card, { opacity: 0, y: 20, duration: 0.4 });
+    if (i < WISHES.length - 1) driveTo(i + 1);
+    else {
+      hint.textContent = "Saare station ho gaye! 🎉 Ab aakhri gate…";
+      document.getElementById("journeyNext").classList.add("show");
+    }
+  });
+});
+
+document.getElementById("journeyNext").addEventListener("click", () => {
+  document.getElementById("task").scrollIntoView({ behavior: "smooth" });
+});
+
+/* start the journey when it scrolls into view */
+ScrollTrigger.create({
+  trigger: journey,
+  start: "top 55%",
+  once: true,
+  onEnter: () => {
+    if (journeyStarted) return;
+    journeyStarted = true;
+    setTimeout(() => driveTo(0), 600);
+  },
 });
 
 /* ---- hero ticket: 3D tilt follows the pointer ---- */
 const ticket = document.getElementById("ticket");
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (!reduceMotion && window.matchMedia("(pointer: fine)").matches) {
   const wrap = ticket.parentElement;
   wrap.addEventListener("mousemove", (e) => {

@@ -180,6 +180,8 @@ img { max-width: 100%; display: block; }
   display: flex; flex-direction: column; align-items: center;
   transform: translateX(-50%);
 }
+.station-card { pointer-events: none; }
+.station-card.revealed { pointer-events: auto; }
 .station-card {
   background: rgba(20, 16, 52, .88);
   border: 1px solid rgba(255, 176, 58, .35);
@@ -209,6 +211,88 @@ img { max-width: 100%; display: block; }
   box-shadow: 0 4px 0 #b97d20;
 }
 .station-pole { width: 4px; height: 52px; background: #6b589c; border-radius: 2px; }
+.depart-btn {
+  margin-top: 1rem; font-family: var(--font); font-weight: 700; font-size: .9rem;
+  color: #241a3f; background: linear-gradient(135deg, var(--marigold), var(--rose));
+  border: none; border-radius: 999px; padding: .6rem 1.4rem; cursor: pointer;
+  box-shadow: 0 8px 20px rgba(255, 107, 138, .35);
+  transition: transform .15s ease;
+}
+.depart-btn:hover { transform: scale(1.06); }
+
+/* gift box surprise 🎁 */
+.gift {
+  position: absolute; bottom: 150px; left: calc(50% - 37px);
+  transform: scale(0);
+  width: 74px; height: 70px; cursor: pointer; z-index: 5;
+}
+.gift.ready { animation: gift-bounce 1.1s ease-in-out infinite; }
+.gift.opened { animation: none; }
+@keyframes gift-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.gift-box {
+  position: absolute; bottom: 0; width: 74px; height: 52px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--rose), #e34f70);
+  display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .45), inset 0 -6px 0 rgba(0,0,0,.15);
+}
+.gift-box::before {
+  content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 12px;
+  transform: translateX(-50%); background: var(--marigold-soft);
+}
+.gift-lid {
+  position: absolute; bottom: 46px; left: -5px; width: 84px; height: 20px; border-radius: 6px;
+  background: linear-gradient(135deg, #ff8fa6, var(--rose));
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .3);
+}
+.gift-lid::before {
+  content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 12px;
+  transform: translateX(-50%); background: var(--marigold-soft);
+}
+.gift-lid::after {
+  content: "🎀"; position: absolute; left: 50%; top: -16px; transform: translateX(-50%); font-size: 1rem;
+}
+
+.mini-confetti {
+  position: fixed; width: 9px; height: 9px; border-radius: 2px; z-index: 50; pointer-events: none;
+}
+
+/* fake incoming call screen 📞 */
+.call-screen {
+  position: absolute; bottom: 140px; left: 50%; margin-left: -140px; width: 280px;
+  background: rgba(13, 10, 36, .95); border: 1px solid rgba(255, 176, 58, .4);
+  border-radius: 22px; padding: 1.3rem 1.1rem; z-index: 6; text-align: center;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, .5);
+}
+.call-label { font-family: var(--mono); font-size: .68rem; color: var(--cream-dim); letter-spacing: .1em; }
+.call-name { font-size: 1.3rem; font-weight: 800; margin: .4rem 0 .2rem; }
+.call-sub { font-size: .72rem; color: var(--cream-dim); margin-bottom: 1rem; }
+.call-btns { display: flex; gap: .7rem; justify-content: center; }
+.call-btns button {
+  font-family: var(--font); font-weight: 700; font-size: .85rem; cursor: pointer;
+  border: none; border-radius: 999px; padding: .6rem 1rem;
+}
+.call-pick { background: #3ddc84; color: #0c3; color: #063; }
+.call-cut { background: #ff5252; color: #fff; }
+.call-result { font-size: .85rem; line-height: 1.5; color: var(--marigold); min-height: 1.3em; margin-top: .6rem; }
+
+/* thought bubbles 💭 */
+.bubble {
+  position: absolute; z-index: 6; cursor: pointer;
+  font-family: var(--font); font-weight: 600; font-size: .78rem; color: #241a3f;
+  background: #fff4e6; border: none; border-radius: 999px; padding: .55rem .9rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
+  animation: bubble-float 2.4s ease-in-out infinite;
+}
+.bubble:nth-child(odd) { animation-delay: -1.2s; }
+@keyframes bubble-float { 0%, 100% { margin-bottom: 0; } 50% { margin-bottom: 12px; } }
+
+/* train nameplate */
+.train-name {
+  position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+  font-family: var(--mono); font-size: .58rem; font-weight: 700; letter-spacing: .08em;
+  color: #241a3f; background: var(--marigold); white-space: nowrap;
+  padding: .25rem .7rem; border-radius: 4px; box-shadow: 0 3px 0 #b97d20;
+}
 .station-lamp {
   width: 12px; height: 12px; border-radius: 50%; background: var(--marigold-soft);
   box-shadow: 0 0 14px 4px rgba(255, 217, 142, .55); margin-bottom: -2px;
@@ -219,30 +303,80 @@ img { max-width: 100%; display: block; }
   position: absolute; bottom: calc(7svh + 8px); left: clamp(1rem, 6vw, 5rem);
   width: clamp(260px, 42vw, 470px); z-index: 3;
 }
-.train-svg { width: 100%; height: auto; animation: chug .6s ease-in-out infinite; }
+.train-svg { width: 100%; height: auto; }
+.train.moving .train-svg { animation: chug .6s ease-in-out infinite; }
 @keyframes chug { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-.wheel { transform-box: fill-box; transform-origin: center; animation: spin 1s linear infinite; }
+.wheel { transform-box: fill-box; transform-origin: center; }
+.train.moving .wheel { animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .smoke { position: absolute; top: -8%; right: 6%; }
-.smoke span {
-  position: absolute; right: 0; width: 18px; height: 18px; border-radius: 50%;
-  background: rgba(255, 244, 230, .35);
-  animation: puff 2.2s ease-out infinite;
+.puff {
+  position: absolute; right: 0; top: 0; width: 16px; height: 16px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 230, .55), rgba(255, 244, 230, .15));
+  animation: puff-drift 2s ease-out forwards;
+  pointer-events: none;
 }
-.smoke span:nth-child(2) { animation-delay: .7s; }
-.smoke span:nth-child(3) { animation-delay: 1.4s; }
-@keyframes puff {
-  0% { transform: translate(0, 0) scale(.5); opacity: .7; }
-  100% { transform: translate(-70px, -90px) scale(2.4); opacity: 0; }
+@keyframes puff-drift {
+  0% { transform: translate(0, 0) scale(.45); opacity: .85; }
+  100% { transform: translate(-95px, -110px) scale(2.6); opacity: 0; }
 }
 
 .journey-hint {
-  position: absolute; top: 1.4rem; left: 50%; transform: translateX(-50%);
+  position: absolute; top: 4.6rem; left: 50%; transform: translateX(-50%);
   font-family: var(--mono); font-size: .72rem; letter-spacing: .1em;
   color: var(--cream-dim); background: rgba(13, 10, 36, .6);
   padding: .4rem .9rem; border-radius: 999px; border: 1px solid rgba(216, 207, 232, .2);
   z-index: 4; white-space: nowrap;
 }
+
+/* route map strip — the journey ka naksha */
+.route-map {
+  position: absolute; top: 1.1rem; left: 50%; transform: translateX(-50%);
+  width: min(880px, 94vw); z-index: 4;
+  background: rgba(13, 10, 36, .72); border: 1px solid rgba(255, 176, 58, .25);
+  border-radius: 999px; padding: .65rem 1.2rem .55rem;
+  backdrop-filter: blur(4px);
+}
+.route-line { position: relative; height: 4px; background: rgba(216, 207, 232, .25); border-radius: 2px; }
+.route-line::before {
+  content: ""; position: absolute; inset: 0; border-radius: 2px;
+  background: linear-gradient(90deg, var(--marigold), var(--rose));
+  transform-origin: left; transform: scaleX(var(--route-progress, 0));
+  transition: transform 1.2s ease;
+}
+.route-dot {
+  position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--plum-soft); border: 2px solid var(--cream-dim);
+}
+.route-dot.reached { background: var(--marigold); border-color: var(--marigold-soft); box-shadow: 0 0 8px 2px rgba(255, 176, 58, .5); }
+.route-train {
+  position: absolute; top: 50%; left: 0; transform: translate(-50%, -58%);
+  font-size: 1.05rem; transition: left 3.5s ease-in-out; line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(255, 176, 58, .6));
+}
+.route-names { display: flex; justify-content: space-between; margin-top: .45rem; }
+.route-names span { font-family: var(--mono); font-size: .52rem; letter-spacing: .04em; color: var(--cream-dim); }
+.route-names span.reached { color: var(--marigold); }
+@media (max-width: 700px) { .route-names span { display: none; } .route-names span.reached { display: inline; } }
+
+.sound-btn {
+  position: absolute; bottom: 1.2rem; right: 1.2rem; z-index: 5;
+  font-family: var(--mono); font-size: .72rem; color: var(--cream);
+  background: rgba(13, 10, 36, .7); border: 1px solid rgba(255, 176, 58, .35);
+  border-radius: 999px; padding: .55rem 1rem; cursor: pointer;
+}
+.sound-btn:hover { border-color: var(--marigold); }
+
+.journey-next {
+  position: absolute; bottom: 1.2rem; left: 50%; transform: translateX(-50%); z-index: 5;
+  font-family: var(--font); font-weight: 700; font-size: .95rem;
+  color: #241a3f; background: linear-gradient(135deg, var(--marigold), var(--rose));
+  border: none; border-radius: 999px; padding: .8rem 1.6rem; cursor: pointer;
+  box-shadow: 0 10px 26px rgba(255, 107, 138, .4);
+  opacity: 0; pointer-events: none; transition: opacity .5s ease;
+}
+.journey-next.show { opacity: 1; pointer-events: auto; }
 
 /* ============ TASK STATION (the game) ============ */
 .task {

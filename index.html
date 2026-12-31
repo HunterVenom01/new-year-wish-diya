@@ -35,7 +35,10 @@
           <div><p class="t-label">To</p><p class="t-val">2026 (Dekhte hai)</p></div>
         </div>
         <div class="t-row">
+          <div><p class="t-label">Train</p><p class="t-val">12026 · Hunter Superfast Exp</p></div>
           <div><p class="t-label">Coach</p><p class="t-val">S-2 (Senti + Savage)</p></div>
+        </div>
+        <div class="t-row">
           <div><p class="t-label">Seat</p><p class="t-val">Window, obviously</p></div>
           <div><p class="t-label">Fare</p><p class="t-val">₹0 — tu priceless hai (sasti)</p></div>
         </div>
@@ -72,8 +75,18 @@
       <div class="track"></div>
     </div>
 
+    <!-- route map strip -->
+    <div class="route-map" aria-hidden="true">
+      <div class="route-line" id="routeLine"><span class="route-train" id="routeTrain">🚂</span></div>
+      <div class="route-names" id="routeNames"></div>
+    </div>
+
+    <button class="sound-btn" id="soundBtn" type="button">🔇 Horn: OFF</button>
+    <button class="journey-next" id="journeyNext" type="button">Aakhri gate pe ek task hai 😏 →</button>
+
     <!-- the train (stays put, world moves) -->
     <div class="train" id="train" aria-hidden="true">
+      <div class="train-name">HUNTER SUPERFAST EXP · 2026 UP</div>
       <svg viewBox="0 0 560 160" class="train-svg">
         <!-- coach 2 -->
         <g class="coach">
