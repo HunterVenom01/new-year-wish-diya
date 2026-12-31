@@ -93,7 +93,9 @@ body.intro-open { overflow: hidden; }
   background: none; border: 0; padding: 0; cursor: pointer;
   pointer-events: none; opacity: .92;
   transition: transform .2s;
+  display: none; /* ek baar me sirf ek rocket pad pe */
 }
+.mini-rocket.show { display: block; }
 .mini-rockets.armed .mini-rocket { pointer-events: auto; }
 .mini-rockets.armed .mini-rocket:hover,
 .mini-rockets.armed .mini-rocket:focus-visible { transform: translateY(-5px) scale(1.12); opacity: 1; }

@@ -886,6 +886,14 @@ function updateRocketCount() {
 
 let flightBusy = false;
 
+/* agla rocket pad pe pop karke aata hai — ek baar me sirf ek */
+function showNextMini() {
+  const nxt = document.querySelector(".mini-rocket:not([data-lit]):not(.show)");
+  if (!nxt) return;
+  nxt.classList.add("show");
+  gsap.fromTo(nxt, { scale: 0, y: 24, opacity: 0 }, { scale: 1, y: 0, opacity: 0.92, duration: 0.45, ease: "back.out(2.2)" });
+}
+
 function flashCountMsg(msg) {
   const el = document.getElementById("rocketCount");
   const old = el.textContent;
@@ -910,7 +918,7 @@ function fireMini(b) {
     const apex = 0.38 + (myIdx % 3) * 0.08;
     const col = b.style.getPropertyValue("--c").trim() || "#ffd98e";
     skyCtl.fire(xf, apex, (x, y) => {
-      setTimeout(() => { flightBusy = false; }, 650);
+      setTimeout(() => { flightBusy = false; showNextMini(); }, 650);
       /* har rocket ke phatne se ek note girta hai */
       skyCtl.burst(x, y, 110 + Math.random() * 60, 6.5 + Math.random() * 2.5);
       setTimeout(() => skyCtl.noteAt(x / skyCtl.DPR, y / skyCtl.DPR, NOTE_BURSTS[myIdx - 1]), 300);
@@ -968,6 +976,7 @@ document.getElementById("lightRocket").addEventListener("click", function () {
         gsap.to(["#rocketScreen .lvl-tag", "#rocketScreen .ny-ask2", "#rocketHint", "#lightRocket"],
           { opacity: 0, duration: 0.6, onComplete: () => { document.getElementById("lightRocket").style.display = "none"; } });
         document.getElementById("miniRockets").classList.add("armed");
+        showNextMini(); /* pehla chhota rocket pad pe aata hai */
         stopSkyShow = skyCtl.stop;
       },
     });
