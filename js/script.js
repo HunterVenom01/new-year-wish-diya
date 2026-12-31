@@ -8,43 +8,75 @@ const WISHES = [
   {
     name: "BESTI JUNCTION",
     emoji: "🎫🐾",
+    img: "images/diya-03.jpg",
+    imgCap: "Passenger ki photo — innocent lagti hai, hai nahi 😇❌",
     text: "Welcome aboard, Diya ji 🙏 Seat belt nahi hai, kyunki teri life waise bhi bina brake ke chal rahi hai 🚨😂",
   },
   {
-    name: "FLASHBACK HALT · 2025",
+    name: "FLASHBACK HALT · 2019",
     emoji: "📸💀",
-    text: "2025 recap: resolutions 12, pure kiye 0 🫡 Gym membership ne tujhe utna hi miss kiya jitna tune apni akal ko 🏋️‍♀️🤡",
+    img: "images/diya-09.jpg",
+    imgCap: "Exhibit A: bachpan se hi full drama 🧾",
+    text: "Ye dekh — jab humari dosti shuru hui thi. Choti thi, par bakchodi tab bhi full HD mein thi 🤡 Kuch log kabhi nahi badalte 🫡",
   },
   {
     name: "OVERTHINKING NAGAR",
     emoji: "🧠🌪️",
+    img: "images/diya-10.jpg",
+    imgCap: "B&W filter = deep thoughts. Thoughts: 'khana kya hai' 🍽️😂",
     text: "Is sheher ki mayor tu khud hai madam 🏆 'Usne seen karke reply kyu nahi kiya' — is topic pe teri PhD complete ho chuki hai 📜😭",
   },
   {
     name: "DRAMA QUEEN CHOWK",
     emoji: "👑🎭",
+    img: "images/diya-04.jpg",
+    imgCap: "Dupatta udate hue — full Karan Johar mode 🎬",
     text: "Netflix waale tujhse script likhwa lein toh 3 seasons nikal jayein — sirf teri ek Monday ki kahani se 🍿😂 Emmy award loading…",
   },
   {
     name: "SELFIE CENTRAL",
     emoji: "🤳✨",
+    img: "images/diya-17.jpg",
+    imgCap: "Filter ka naam 'sweetie' — jhooth bhi sharma gaya 💀",
     text: "147 selfies, post sirf 1 🙄 Tera camera roll khud bol raha hai 'bas kar pagli' 📱💔 Par haan... post waali photo mast thi. Ek hi sahi 😌",
   },
   {
     name: "LATE LATEEF TERMINAL",
     emoji: "⏰🐢",
+    img: "images/diya-16.jpg",
+    imgCap: "Ghadi pehni hai. Time phir bhi nahi dekhti ⌚🤡",
     text: "'5 min mein aa rahi hu' — 2019 se sun raha hu ye jhooth 🤥 Ye train bhi teri wajah se 7 saal late chal rahi hai 🚂💨",
   },
   {
     name: "7 SAAL PURANA KABADA",
     emoji: "🫂💛",
+    img: "images/diya-19.jpg",
+    imgCap: "Humari jodi — duniya ka sabse purana kabada 😎",
     text: "2027 mein hum dono ke 7 saal ho jayenge saath mein 🥹 Log itne mein shaadi karke bore bhi ho jaate hai, aur maine tujhe jhela hai — bina salary ke 🏅😂",
   },
   {
     name: "SENTI POINT",
     emoji: "🥺🫶",
+    img: "images/diya-21.jpg",
+    imgCap: "Ek Kuttiya dusri se pyaar karti hui 🐶😂 (sorry, mauka mil gaya)",
     text: "Okay okay, ab thoda sach ❤️ Saal bhar teri bezzati ki, par sach ye hai — tere bina ye sab ekdum phika hota. Chal aage, rona mat, kajal beh jayega 😭💧",
   },
+];
+
+/* "Kaand album" — baaki photos, har ek pe ek taana 📂 */
+const ALBUM = [
+  { img: "images/diya-01.jpg", cap: "Same pose, 50th photo 🔁📸" },
+  { img: "images/diya-02.jpg", cap: "Peeche mud ke dekha, aage nikal gayi akal 🚶‍♀️💨" },
+  { img: "images/diya-05.jpg", cap: "Khud ke jokes pe khud hasna — talent hai 🤌😂" },
+  { img: "images/diya-06.jpg", cap: "Photo blur nahi hai, camera ne focus karne se mana kar diya 📷🙅" },
+  { img: "images/diya-07.jpg", cap: "Innocent dikhne ki acting — audition failed 🎭❌" },
+  { img: "images/diya-08.jpg", cap: "'Candid' — 32 retakes ke baad 😴📸" },
+  { img: "images/diya-11.jpg", cap: "Guitar: 1 · Bajana aata hai: 0 🎸💀" },
+  { img: "images/diya-12.jpg", cap: "Model in khet — Vogue ne number block kar diya 🌾📵" },
+  { img: "images/diya-13.jpg", cap: "2019 ka filter crime — FIR banti hai 🚔😂" },
+  { img: "images/diya-14.jpg", cap: "Itni brightness? Photo nahi, tubelight hai 💡" },
+  { img: "images/diya-15.jpg", cap: "Guitar acting: Season 2 🎬🎸" },
+  { img: "images/diya-18.jpg", cap: "Step yaad nahi tha, confidence full 💃😂" },
 ];
 
 /* ============================================================ */
@@ -65,6 +97,10 @@ WISHES.forEach((w, i) => {
   el.style.left = x + "vw";
   el.innerHTML = `
     <div class="station-card">
+      <div class="station-photo">
+        <img src="${w.img}" alt="Diya" loading="lazy"/>
+        <span class="station-photo-cap">${w.imgCap}</span>
+      </div>
       <span class="emoji">${w.emoji}</span>
       <p>${w.text}</p>
     </div>
@@ -72,6 +108,29 @@ WISHES.forEach((w, i) => {
     <div class="station-lamp"></div>
     <div class="station-pole"></div>`;
   world.appendChild(el);
+});
+
+/* build the kaand-album wall in the arrival section */
+const albumWall = document.getElementById("albumWall");
+ALBUM.forEach((a) => {
+  const fig = document.createElement("figure");
+  fig.className = "ev-card";
+  fig.innerHTML = `<img src="${a.img}" alt="Diya" loading="lazy"/><figcaption>${a.cap}</figcaption>`;
+  albumWall.appendChild(fig);
+});
+
+/* floating sky lanterns around the moon 🏮 */
+document.querySelectorAll(".lanterns").forEach((wrap) => {
+  for (let i = 0; i < 9; i++) {
+    const l = document.createElement("span");
+    l.className = "lantern";
+    l.style.left = 8 + Math.random() * 84 + "%";
+    l.style.animationDuration = 14 + Math.random() * 14 + "s";
+    l.style.animationDelay = -Math.random() * 20 + "s";
+    l.style.setProperty("--drift", (Math.random() * 60 - 30).toFixed(0) + "px");
+    l.style.setProperty("--scale", (0.5 + Math.random() * 0.7).toFixed(2));
+    wrap.appendChild(l);
+  }
 });
 
 const worldWidthVw = (WISHES.length + 2) * STATION_GAP_VW;

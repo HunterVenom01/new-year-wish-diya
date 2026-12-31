@@ -18,6 +18,7 @@
     <div class="stars stars-a"></div>
     <div class="stars stars-b"></div>
     <div class="moon"></div>
+    <div class="lanterns"></div>
   </div>
 
   <p class="hero-kicker">Indian Railways of Bezzati presents</p>
@@ -120,6 +121,7 @@
   <div class="sky">
     <div class="stars stars-a"></div>
     <div class="stars stars-b"></div>
+    <div class="lanterns"></div>
   </div>
   <canvas id="fireworks"></canvas>
 
@@ -128,22 +130,13 @@
     <h2 class="arr-title">Utar ja. Pahunch gayi.</h2>
 
     <figure class="polaroid" id="polaroid">
-      <img src="images/diya.jpg" alt="Diya"
-           onerror="this.parentElement.classList.add('no-photo'); this.remove();" />
-      <div class="photo-fallback">
-        <span>📸</span>
-        <p>Yahan teri photo aayegi<br/><small>(images/diya.jpg)</small></p>
-      </div>
+      <img src="images/diya-20.jpg" alt="Diya" />
       <figcaption>Aarti ki thali ki Diya 🪔 (jalti bahut hai)</figcaption>
     </figure>
 
     <div class="evidence">
-      <p class="evidence-title">Photo evidence — court mein pesh ki jayegi 📂⚖️</p>
-      <div class="evidence-strip">
-        <figure class="ev-card"><img src="images/diya-smile.jpg" alt="Diya smiling" loading="lazy"/><figcaption>Innocent dikhne ki acting 🎭</figcaption></figure>
-        <figure class="ev-card"><img src="images/diya-dance.jpg" alt="Diya dancing" loading="lazy"/><figcaption>Step yaad nahi tha, confidence full 💃😂</figcaption></figure>
-        <figure class="ev-card"><img src="images/diya-field.jpg" alt="Diya posing" loading="lazy"/><figcaption>'Candid' — 32 retakes ke baad 📸💀</figcaption></figure>
-      </div>
+      <p class="evidence-title">Kaand Album 2019–2025 — court mein pesh kiya jayega 📂⚖️</p>
+      <div class="evidence-strip" id="albumWall"></div>
     </div>
 
     <div class="arr-text">
